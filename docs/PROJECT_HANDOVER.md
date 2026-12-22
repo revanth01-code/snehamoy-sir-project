@@ -1,6 +1,6 @@
 # Rayleigh Wave AI — Complete Project Handover & Current Implementation Report
 
-**Current Milestone:** Post–Phase 2.8.2 & Phase 3.2 (Mathematical Verification Complete; Input/Scope/KB Infrastructure Complete; **Phase 4 Solver Not Started**)  
+**Current Milestone:** Post–Phase 4.1 (Safe Symbolic Mathematics Engine Complete; **Phase 4.2 Derivation Planner & Phase 4.3 Dispersion Solver Not Started**)  
 **Primary Specification:** [SPEC.md](file:///b:/Snehamoy%20sir%20project/SPEC.md) (1,592 lines, including the *Mandatory Project-Wide Rule — No Hardcoded Mathematical Logic or Assumptions*)  
 **Foundation Paper:** *"Nonlocal analysis of Rayleigh-type wave propagating in a gradient layered structure"* — N. Pradhan, S. Saha, S. K. Samal, S. Pramanik, *The European Physical Journal Plus* (2023) 138:410, DOI `10.1140/epjp/s13360-023-04012-2` ([PDF](file:///b:/Snehamoy%20sir%20project/research/source/Nonlocal%20analysis%20of%20Rayleigh-type%20wave%20propagating%20in%20a%20gradient%20layered%20structure.pdf)).
 
@@ -212,7 +212,7 @@ flowchart TD
 
 - **Actual Validation Results (run in current state):**
   - `backend\.venv\Scripts\python.exe scripts/validate_knowledge_base.py`: **STRUCTURAL VALIDATION: PASSED** (`56` equations: `43` `verified`, `13` `needs_review`, `0` `unresolved`; `36/36` matrix elements: `30` `verified`, `6` `needs_review`, `0` `unresolved`; `93` symbols; `16` assumptions; `56` graph nodes).
-  - `backend\.venv\Scripts\pytest.exe backend/tests -v`: **40 passed**, 0 failed, 1 warning (`StarletteDeprecationWarning` on `httpx`).
+  - `backend\.venv\Scripts\pytest.exe backend/tests -v`: **59 passed**, 0 failed, 1 warning (`StarletteDeprecationWarning` on `httpx`).
   - `backend\.venv\Scripts\ruff.exe check backend`: **All checks passed!**.
 - **Environment:** Windows, Python `3.12.6`, Node.js `v22.17.1`, npm `11.10.1`. Backend deps locked in [requirements.lock](file:///b:/Snehamoy%20sir%20project/backend/requirements.lock); frontend deps in [package-lock.json](file:///b:/Snehamoy%20sir%20project/frontend/package-lock.json).
 - **Git Status:** Branch `main` tracking `origin/main` (`https://github.com/revanth01-code/snehamoy-sir-project.git`), HEAD `1aa584e`. Uncommitted modifications exist in 5 files (`test_phase_2_8_audit.py`, `correction_registry.md`, `audit_phase_2_8.py`, `classical_limit_reduction.md`, `phase_2_8_1_integrity_review.md`) plus untracked PDF and `domain_expert_review.md`.
