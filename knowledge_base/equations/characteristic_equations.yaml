@@ -225,7 +225,12 @@ equations:
     assumptions: []
     dependencies: ["PAPER_EQ_022", "PAPER_EQ_023"]
     description: "Coefficient of e^{kqz} from substituting Eq. (23) into M2 z-equation of motion (22)."
-    verification_status: "verified"
+    verification_status: "needs_review"
+    source_latex: |
+      \left[ -C'_{24} + (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{23} i + C'_{34} q) \right] L_1 \\
+      + \left[ -C'_{44} + 2 C'_{34} i q + C'_{33} q^2 + \frac{\log b}{k}(C'_{33} i + C'_{34} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\} \right] R_1 = 0
+    review_status: "human_review_required"
+    notes: "CORR_012: Printed R_1 coefficient swaps C'_{33} and C'_{34} in (log b / k)(C'_{33} i + C'_{34} q) relative to Eq. (22). Requires domain-expert approval."
 
   - id: "PAPER_EQ_027"
     original_equation_number: "(27)"
@@ -239,7 +244,12 @@ equations:
     assumptions: []
     dependencies: ["PAPER_EQ_022", "PAPER_EQ_023"]
     description: "Coefficient of e^{-kqz} from substituting Eq. (23) into M2 z-equation of motion (22)."
-    verification_status: "verified"
+    verification_status: "needs_review"
+    source_latex: |
+      \left[ -C'_{24} - (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{23} i - C'_{34} q) \right] L_2 \\
+      + \left[ -C'_{44} - 2 C'_{34} i q + C'_{33} q^2 + \frac{\log b}{k}(C'_{33} i - C'_{34} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\} \right] R_2 = 0
+    review_status: "human_review_required"
+    notes: "CORR_012: Printed R_2 coefficient swaps C'_{33} and C'_{34} in (log b / k)(C'_{33} i - C'_{34} q) relative to Eq. (22). Requires domain-expert approval."
 
   - id: "PAPER_EQ_028"
     original_equation_number: "(28)"
@@ -253,7 +263,12 @@ equations:
     assumptions: []
     dependencies: ["PAPER_EQ_024", "PAPER_EQ_026"]
     description: "Amplitude ratio L_1/R_1 in M2 obtained from Eqs. (24) and (26)."
-    verification_status: "verified"
+    verification_status: "needs_review"
+    source_latex: |
+      \frac{L_1}{R_1} \equiv -\frac{-C'_{24} + (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{34} q + C'_{44} i)}{-C'_{22} + 2 C'_{24} i q + C'_{44} q^2 + \frac{\log b}{k}(C'_{24} i + C'_{44} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\}} \\
+      = \frac{-C'_{44} + 2 C'_{34} i q + C'_{33} q^2 + \frac{\log b}{k}(C'_{33} i + C'_{34} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\}}{-\left[ -C'_{24} + (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{23} i + C'_{34} q) \right]}
+    review_status: "human_review_required"
+    notes: "CORR_012: Inherits C'_{33}/C'_{34} swap in (log b / k)(C'_{33} i + C'_{34} q) from Eq. (26). Requires domain-expert approval."
 
   - id: "PAPER_EQ_029"
     original_equation_number: "(29)"

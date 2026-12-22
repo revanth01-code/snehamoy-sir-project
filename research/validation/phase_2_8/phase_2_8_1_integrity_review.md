@@ -11,7 +11,7 @@
   2. Permuting rows $[0,1,2,3,4,5] \to [0,1,4,5,2,3]$ requires 4 adjacent swaps (`perm_sign = (-1)^4 = +1`).
   3. In the permuted matrix $M_{6,\text{block}}$, the bottom-left $2\times 4$ block $M_{6,\text{block}}[4:6, 0:4]$ is **symbolically identically zero** (`zero_block_is_zero = True`).
   4. By Laplace block-triangular determinant expansion, $\det(M_{6,\text{iso}}) = (+1)\cdot\det(M_{1,\,4\times 4})\cdot\det(M_{2,\,2\times 2})$ holds **as an exact symbolic identity** for all parameter values.
-  5. $\det(M_{1,\,4\times 4})$ is symbolically non-zero (`det_m1_4x4_nonzero = True`), and $\det(M_{2,\,2\times 2}) = 0$ reduces symbolically to $(2 - c^2/c_\beta^2)^2 - 4 q_1 q_2 = 0$ (`rayleigh_diff = 0`).
+  5. $\det(M_{1,\,4\times 4})$ is not identically zero, and in the $a=0$ limit ($\gamma_3=-\gamma_1, \gamma_4=-\gamma_2$) it factors as $4B'_{33}(\gamma_1 s_1 - \gamma_2 s_2)(\gamma_2 s_1 - \gamma_1 s_2)$. Thus the equivalence $\det(M_{6,\text{iso}})=0 \iff \det(M_{2,\,2\times 2})=0$ is **conditional** on $\det(M_{1,\,4\times 4}) \neq 0$ (i.e., $B'_{33}\neq 0$ and distinct non-degenerate roots). Under that condition, $\det(M_{2,\,2\times 2}) = 0$ reduces symbolically to $(2 - c^2/c_\beta^2)^2 - 4 q_1 q_2 = 0$ (`rayleigh_diff = 0`).
 - **Numerical Spot Check (Auxiliary):**
   - `numeric_full_det_equals_product` evaluates $\det(M_{6,\text{iso}}) = \det(M_{1,\,4\times 4})\cdot\det(M_{2,\,2\times 2})$ at one rational point as a sanity check; the general proof rests on the symbolic block-triangular theorem above, **not** on the single numerical point.
 

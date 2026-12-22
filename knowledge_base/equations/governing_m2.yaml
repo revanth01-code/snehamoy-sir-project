@@ -13,7 +13,12 @@ equations:
     assumptions: ["ASM_001", "ASM_002", "ASM_004", "ASM_007", "ASM_008", "ASM_009"]
     dependencies: ["PAPER_EQ_001", "PAPER_EQ_004", "PAPER_EQ_019", "PAPER_EQ_020"]
     description: "Nonlocal governing equation of motion in the y-direction for lower monoclinic substrate M2."
-    verification_status: "verified"
+    verification_status: "needs_review"
+    source_latex: |
+      C'_{22} \frac{\partial^2 v_2}{\partial y^2} + 2 C'_{24} \frac{\partial^2 v_2}{\partial y \partial z} + C'_{44} \frac{\partial^2 v_2}{\partial z^2} + \log b \left( C'_{24} \frac{\partial v_2}{\partial y} + C'_{44} \frac{\partial v_2}{\partial z} \right) + C'_{24} \frac{\partial^2 v_3}{\partial y^2} + (C'_{23} + C'_{44}) \frac{\partial^2 v_3}{\partial y \partial z} \\
+      + C'_{34} \frac{\partial^2 v_3}{\partial z^2} + \log b \left( C'_{44} \frac{\partial v_3}{\partial y} + C'_{34} \frac{\partial v_3}{\partial z} \right) - \rho'_2 \frac{\partial^2 v_2}{\partial t^2} - \rho'_2 \epsilon_2^2 \left( \frac{\partial^4 v_2}{\partial y^2 \partial t^2} + \frac{\partial^4 v_2}{\partial z^2 \partial t^2} \right) = 0
+    review_status: "human_review_required"
+    notes: "CORR_013: Printed nonlocal inertia term has '-' instead of '+' (unlike Eq. 22 and Eqs. 24-27), and Eqs. (21)-(22) implicitly commute nabla^2 past b^z. Requires domain-expert approval."
 
   - id: "PAPER_EQ_022"
     original_equation_number: "(22)"

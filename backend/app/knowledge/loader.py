@@ -62,6 +62,64 @@ def _parse_correction_registry(path: Path) -> dict[str, CorrectionEntry]:
     return corrections
 
 
+def _validate_correction_registry_sync(
+    registry_path: Path,
+    equations: dict[str, EquationRecord],
+    dispersion_matrix: DispersionMatrix | None,
+) -> None:
+    """Ensure records requiring human/domain-expert approval in correction_registry.md are not 'verified' in YAML."""
+    if not registry_path.exists():
+        return
+
+    matrix_by_sym = {e.symbol: e for e in dispersion_matrix.elements} if dispersion_matrix else {}
+    in_mapping_table = False
+    for raw_line in registry_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if line.startswith("## Status Mapping Table"):
+            in_mapping_table = True
+            continue
+        if in_mapping_table and line.startswith("##"):
+            break
+        if not in_mapping_table or not line.startswith("| `CORR_"):
+            continue
+
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 7:
+            continue
+        corr_id = cells[0].strip("`")
+        affected_eq_cell = cells[1]
+        affected_mat_cell = cells[2]
+        approval_required = cells[5].lower().startswith("yes")
+        if not approval_required:
+            continue
+
+        for eq_id in re.findall(r"PAPER_EQ_[0-9A-Z_]+", affected_eq_cell):
+            if re.search(rf"{re.escape(eq_id)}`?\s*\(\s*`?verified`?\s*\)", affected_eq_cell):
+                continue
+            eq = equations.get(eq_id)
+            if eq is None:
+                raise KnowledgeBaseLoadError(
+                    f"Correction registry {corr_id} references unknown equation '{eq_id}'"
+                )
+            if eq.verification_status == "verified":
+                raise KnowledgeBaseLoadError(
+                    f"Correction registry sync error: {corr_id} requires approval for {eq_id}, "
+                    f"but {eq_id} has verification_status='verified' in YAML."
+                )
+
+        for mat_sym in re.findall(r"Delta_[0-9]+", affected_mat_cell):
+            elem = matrix_by_sym.get(mat_sym)
+            if elem is None:
+                raise KnowledgeBaseLoadError(
+                    f"Correction registry {corr_id} references unknown matrix element '{mat_sym}'"
+                )
+            if elem.verification_status == "verified":
+                raise KnowledgeBaseLoadError(
+                    f"Correction registry sync error: {corr_id} requires approval for {mat_sym}, "
+                    f"but {mat_sym} has verification_status='verified' in YAML."
+                )
+
+
 def load_knowledge_base(
     kb_dir: Path,
     correction_registry_path: Path | None = None,
@@ -206,6 +264,7 @@ def load_knowledge_base(
     if correction_registry_path is None:
         correction_registry_path = kb_dir.parent / "research" / "extraction" / "correction_registry.md"
     corrections = _parse_correction_registry(correction_registry_path)
+    _validate_correction_registry_sync(correction_registry_path, equations, dispersion_matrix)
 
     return KnowledgeBaseBundle(
         paper_metadata=paper_metadata,

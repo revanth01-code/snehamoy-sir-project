@@ -12,6 +12,7 @@ reported explicitly and is NOT treated as mathematically verified.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 import sys
 from typing import Any
@@ -256,6 +257,43 @@ def main() -> int:
     missing_positions = sorted(expected_positions - disp_positions)
     if missing_positions:
         errors.append(f"dispersion_matrix.yaml: missing matrix elements {missing_positions}")
+
+    # 8. Validate correction_registry.md synchronization against YAML verification statuses
+    reg_path = root / "research" / "extraction" / "correction_registry.md"
+    if reg_path.exists():
+        matrix_by_sym = {e.get("symbol"): e for e in disp_doc.get("elements", [])}
+        in_mapping_table = False
+        for raw_line in reg_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if line.startswith("## Status Mapping Table"):
+                in_mapping_table = True
+                continue
+            if in_mapping_table and line.startswith("##"):
+                break
+            if not in_mapping_table or not line.startswith("| `CORR_"):
+                continue
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) < 7 or not cells[5].lower().startswith("yes"):
+                continue
+            corr_id = cells[0].strip("`")
+            for eq_id in re.findall(r"PAPER_EQ_[0-9A-Z_]+", cells[1]):
+                if re.search(rf"{re.escape(eq_id)}`?\s*\(\s*`?verified`?\s*\)", cells[1]):
+                    continue
+                eq_rec = all_equations.get(eq_id)
+                if eq_rec is None:
+                    errors.append(f"correction_registry.md ({corr_id}): unknown equation '{eq_id}'")
+                elif eq_rec.get("verification_status") == "verified":
+                    errors.append(
+                        f"correction_registry.md ({corr_id}): {eq_id} requires approval but is 'verified' in YAML"
+                    )
+            for mat_sym in re.findall(r"Delta_[0-9]+", cells[2]):
+                elem_rec = matrix_by_sym.get(mat_sym)
+                if elem_rec is None:
+                    errors.append(f"correction_registry.md ({corr_id}): unknown matrix element '{mat_sym}'")
+                elif elem_rec.get("verification_status") == "verified":
+                    errors.append(
+                        f"correction_registry.md ({corr_id}): {mat_sym} requires approval but is 'verified' in YAML"
+                    )
 
     # Report
     if errors:

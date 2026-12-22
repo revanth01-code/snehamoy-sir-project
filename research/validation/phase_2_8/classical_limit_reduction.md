@@ -14,9 +14,13 @@ Starting from the complete reconstructed $6\times 6$ matrix $M_6$ and applying $
    zeros out the entire $2\times 4$ $M_1$ block in Rows 3–4 (`zero_block_is_zero = True`). Permuting rows $[0,1,2,3,4,5] \to [0,1,4,5,2,3]$ (4 adjacent swaps, `perm_sign = +1`) places the matrix in block upper-triangular form.
 3. Consequently, by Laplace block-triangular expansion, the full $6\times 6$ determinant factors **symbolically and identically** into:
    $$\det(M_{6,\text{iso}}) = (+1)\cdot \det(M_{1,\,4\times 4}) \cdot \det(M_{2,\,2\times 2}),$$
-   where $\det(M_{1,\,4\times 4})$ is a non-zero $4\times 4$ upper-layer factor (`det_m1_4x4_nonzero = True`) and $M_{2,\,2\times 2}$ is the $2\times 2$ lower-substrate traction block:
+   where $M_{2,\,2\times 2}$ is the $2\times 2$ lower-substrate traction block:
    $$M_{2,\,2\times 2} = \begin{pmatrix} -\mu(q_1\eta_3 - i) & -\mu(q_2\eta_4 - i) \\ -(C'_{33}q_1 - C'_{23}i\eta_3) & -(C'_{33}q_2 - C'_{23}i\eta_4) \end{pmatrix}.$$
-4. Evaluating $\det(M_{2,\,2\times 2}) = 0$ with $\eta_3 = -i/q_1$, $\eta_4 = -i q_2$, $q_1^2 = 1 - c^2/c_\alpha^2$, $q_2^2 = 1 - c^2/c_\beta^2$, $c_\alpha = \sqrt{(\lambda+2\mu)/\rho_2} = \sqrt{C'_{22}/\rho_2}$, and $c_\beta = \sqrt{\mu/\rho_2} = \sqrt{C'_{44}/\rho_2}$ yields:
+4. **Conditional Non-Degeneracy of $\det(M_{1,\,4\times 4})$:**
+   In the $a = 0$ limit ($\gamma_3 = -\gamma_1$, $\gamma_4 = -\gamma_2$ from Eq. 17), $\det(M_{1,\,4\times 4})$ factors symbolically as:
+   $$\det(M_{1,\,4\times 4})\big|_{a=0} = 4 B'_{33}(\gamma_1 s_1 - \gamma_2 s_2)(\gamma_2 s_1 - \gamma_1 s_2).$$
+   Thus $\det(M_{1,\,4\times 4})$ is not identically zero, **but it can vanish** if $B'_{33} = 0$, $\gamma_1 s_1 = \gamma_2 s_2$, or $\gamma_2 s_1 = \gamma_1 s_2$ (e.g., repeated roots $s_1 = s_2, \gamma_1 = \gamma_2$). Therefore, $\det(M_{6,\text{iso}}) = 0 \iff \det(M_{2,\,2\times 2}) = 0$ is a **conditional equivalence**, valid provided the non-degeneracy condition $\det(M_{1,\,4\times 4}) \neq 0$ holds.
+5. Under $\det(M_{1,\,4\times 4}) \neq 0$, evaluating $\det(M_{2,\,2\times 2}) = 0$ with $\eta_3 = -i/q_1$, $\eta_4 = -i q_2$, $q_1^2 = 1 - c^2/c_\alpha^2$, $q_2^2 = 1 - c^2/c_\beta^2$, $c_\alpha = \sqrt{(\lambda+2\mu)/\rho_2} = \sqrt{C'_{22}/\rho_2}$, and $c_\beta = \sqrt{\mu/\rho_2} = \sqrt{C'_{44}/\rho_2}$ yields:
    $$\det(M_{2,\,2\times 2}) = \frac{i\mu^2}{q_1}\left[\left(2 - \frac{c^2}{c_\beta^2}\right)^2 - 4 q_1 q_2\right] = 0 \quad (\text{`rayleigh_diff = 0`}).$$
 
 ## 2. Comparison with Printed Eqs. (53)–(54)

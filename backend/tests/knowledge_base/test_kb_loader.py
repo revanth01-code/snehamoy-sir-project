@@ -150,3 +150,45 @@ def test_changing_yaml_component_patterns_changes_resolution(tmp_path: Path) -> 
     res = reg.resolve_symbol_token("B'_custom")
     assert res.status == "resolved"
     assert res.symbol_ids == ["B_prime_ij"]
+
+
+def test_corr_012_and_corr_013_block_direct_and_indirect_dependents() -> None:
+    registry = KnowledgeRegistry(load_knowledge_base(get_settings().knowledge_base_dir))
+
+    # Direct blocking on PAPER_EQ_021 (CORR_013) and PAPER_EQ_026..028 (CORR_012)
+    b21 = registry.get_blocking_corrections(["PAPER_EQ_021"])
+    assert any(b.affected_record_id == "PAPER_EQ_021" and b.correction_id == "CORR_013" for b in b21)
+
+    for eid in ("PAPER_EQ_026", "PAPER_EQ_027", "PAPER_EQ_028"):
+        b_eq = registry.get_blocking_corrections([eid])
+        assert any(b.affected_record_id == eid and b.correction_id == "CORR_012" for b in b_eq)
+
+    # Indirect blocking: PAPER_EQ_024 depends on PAPER_EQ_021; PAPER_EQ_029 depends on PAPER_EQ_028
+    b24 = registry.get_blocking_corrections(["PAPER_EQ_024"])
+    assert any(b.affected_record_id == "PAPER_EQ_021" and b.correction_id == "CORR_013" for b in b24)
+
+    b29 = registry.get_blocking_corrections(["PAPER_EQ_029"])
+    b29_corrs = {b.correction_id for b in b29}
+    assert {"CORR_012", "CORR_013"} <= b29_corrs
+
+
+def test_correction_registry_sync_mismatch_fails_safely(tmp_path: Path) -> None:
+    src_kb = get_settings().knowledge_base_dir
+    tmp_kb = tmp_path / "knowledge_base"
+    shutil.copytree(src_kb, tmp_kb)
+
+    # Copy correction_registry.md into tmp_path/research/extraction/ and mark PAPER_EQ_021 as verified in tmp_kb
+    reg_dir = tmp_path / "research" / "extraction"
+    reg_dir.mkdir(parents=True, exist_ok=True)
+    src_reg = src_kb.parent / "research" / "extraction" / "correction_registry.md"
+    tmp_reg = reg_dir / "correction_registry.md"
+    shutil.copy2(src_reg, tmp_reg)
+
+    gov_m2 = tmp_kb / "equations" / "governing_m2.yaml"
+    gov_m2.write_text(
+        gov_m2.read_text(encoding="utf-8").replace('verification_status: "needs_review"', 'verification_status: "verified"', 1),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(KnowledgeBaseLoadError, match="Correction registry sync error"):
+        load_knowledge_base(tmp_kb, correction_registry_path=tmp_reg)

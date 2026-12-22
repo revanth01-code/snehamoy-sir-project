@@ -57,7 +57,8 @@ def test_task_e_full_6x6_classical_limit_factorization() -> None:
     assert res["perm_sign"] == 1
     assert res["zero_block_is_zero"] is True
     assert res["numeric_full_det_equals_product"] is True
-    assert res["det_m1_4x4_nonzero"] is True
+    assert res["det_m1_4x4_not_identically_zero"] is True
+    assert res["det_m1_4x4_vanishes_on_repeated_roots"] is True
     assert res["rayleigh_diff"] == 0
 
 

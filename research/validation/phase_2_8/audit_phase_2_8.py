@@ -224,6 +224,7 @@ def task_e_full_6x6_classical_limit() -> dict[str, object]:
     m1_4x4 = M6_block[0:4, 0:4]
     m2_2x2 = M6_block[4:6, 4:6]
     det_m1_4x4 = sp.expand(m1_4x4.det())
+    det_m1_4x4_a0 = sp.factor(det_m1_4x4.subs({g3: -g1, g4: -g2}))
     det_m2_2x2 = sp.expand(m2_2x2.det())
 
     # Numerical spot-check confirming det(M6_iso_sym) == perm_sign * det(M1_4x4) * det(M2_2x2)
@@ -236,7 +237,9 @@ def task_e_full_6x6_classical_limit() -> dict[str, object]:
         "perm_sign": perm_sign,
         "zero_block_is_zero": zero_block == sp.zeros(2, 4),
         "numeric_full_det_equals_product": sp.simplify(num_full_det - num_prod_det) == 0,
-        "det_m1_4x4_nonzero": det_m1_4x4 != 0,
+        "det_m1_4x4_not_identically_zero": det_m1_4x4 != 0,
+        "det_m1_4x4_a0_factored": det_m1_4x4_a0,
+        "det_m1_4x4_vanishes_on_repeated_roots": sp.simplify(det_m1_4x4_a0.subs({s2: s1, g2: g1})) == 0,
         "det_m2_2x2": sp.factor(det_m2_sub),
         "rayleigh_diff": sp.simplify(det_m2_sub * q1 / (I * mu**2) - ((1 + q2**2) ** 2 - 4 * q1 * q2)),
     }

@@ -37,6 +37,8 @@ Original source transcriptions are **never** overwritten. Computational interpre
 | `CORR_009` | `PAPER_EQ_APP_A_F` | None | Yes | No (pending approval) | Yes | App. A $F_1..F_5$ not equivalent to Eqs. (9)/(11); confirm using Eqs. (9)/(11) directly. |
 | `CORR_010` | `PAPER_EQ_APP_A_J` | None | Yes | No (pending approval) | Yes | App. A $J_1..J_5$ omit $k,H$ powers and $J_5$ has $-q^4 J_1$ artifact; confirm using Eqs. (24)/(26) directly. |
 | `CORR_011` | `PAPER_EQ_051` (App. C note) | None | Yes | Yes (in App. C notes) | No (informational) | Typo in App. C prose ($\gamma_1 \to \gamma''_1$); `PAPER_EQ_051` itself is `verified`. |
+| `CORR_012` | `PAPER_EQ_026`, `PAPER_EQ_027`, `PAPER_EQ_028` | None | Yes | No (pending approval) | Yes | Eqs. (26)–(28) swap $C'_{33}$ and $C'_{34}$ in $\frac{\log b}{k}$ terms relative to Eq. (22). |
+| `CORR_013` | `PAPER_EQ_021` | None | Yes | No (pending approval) | Yes | Eq. (21) prints $-\rho'_2 \epsilon_2^2(\dots)$ instead of $+\rho'_2 \epsilon_2^2(\dots)$ (and paper commutes $\nabla^2$ past $b^z$). |
 
 ### Reconciled Knowledge-Base Counts
 - **Equation records:** `56` total (`47` `verified`, `9` `needs_review`, `0` `unresolved`)
