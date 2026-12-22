@@ -1,6 +1,6 @@
 # Rayleigh Wave AI — Project Status Summary
 
-**Current Phase:** Post–Phase 3.3 (Registry Synchronized; Ready for Domain-Expert Sign-Off; **Phase 4 Not Started**)  
+**Current Phase:** Post–Phase 4.1 (Safe Symbolic Engine Implemented; Ready for Phase 4.2 & Domain-Expert Sign-Off)  
 **Detailed Report:** [PROJECT_HANDOVER.md](file:///b:/Snehamoy%20sir%20project/docs/PROJECT_HANDOVER.md)
 
 ---
@@ -15,9 +15,11 @@
   - Scope gate & correction-status blocker ([classifier.py](file:///b:/Snehamoy%20sir%20project/backend/app/scope/classifier.py), [registry.py](file:///b:/Snehamoy%20sir%20project/backend/app/knowledge/registry.py)).
   - REST endpoints: `/`, `/health`, `/api/v1/health`, `/api/v1/model-info`, `/api/v1/knowledge/equations`, `/api/v1/knowledge/symbols`, `/api/v1/problems/analyze`.
 
+- **Safe Symbolic Mathematics Engine (Phase 4.1):** Allowlisted LaTeX-to-SymPy parser (`expression_parser.py`), distinct indexed/primed symbol identity (`symbol_identity.py`), `SymbolicEngine` with dependency-closure correction blocking and domain restriction tracking (`symbolic_engine.py`), `TransformationStep` provenance (`provenance.py`), and `check_symbolic_equivalence()` (`symbolic_checks.py`).
+
 ## Current Validation & Test Results
 - `scripts/validate_knowledge_base.py`: **STRUCTURAL VALIDATION PASSED** (`56` equations: `43` `verified`, `13` `needs_review`, `0` `unresolved`; `36/36` matrix elements: `30` `verified`, `6` `needs_review`, `0` `unresolved`).
-- `pytest backend/tests -v`: **40 passed**, 0 failed (1 `StarletteDeprecationWarning` on `httpx`).
+- `pytest backend/tests -v`: **59 passed**, 0 failed (1 `StarletteDeprecationWarning` on `httpx`).
 - `ruff check backend`: **All checks passed!**.
 
 ## Mathematical Blockers
@@ -25,7 +27,7 @@
 *(Note: The Phase 3.3 sync of `PAPER_EQ_021` and `PAPER_EQ_026`–`028` is complete and automatically enforced by `load_knowledge_base()` and `validate_knowledge_base.py`.)*
 
 ## Unimplemented Features
-- SymPy expression builder, equation-to-equation derivation planner, 6×6 determinant evaluator, numerical root-finder, verification runner, `/api/v1/problems/derive|solve|validate`, Hugging Face inference, frontend API wiring, and database persistence.
+- Equation-to-equation derivation planner (Phase 4.2), 6×6 determinant evaluator, numerical root-finder, verification runner, `/api/v1/problems/derive|solve|validate`, Hugging Face inference, frontend API wiring, and database persistence.
 
 ## Immediate Recommended Next Step
-1. Review [domain_expert_review.md](file:///b:/Snehamoy%20sir%20project/research/validation/domain_expert_review.md) with the faculty/domain expert and record approvals before starting Phase 4.
+1. Review [domain_expert_review.md](file:///b:/Snehamoy%20sir%20project/research/validation/domain_expert_review.md) with the faculty/domain expert and record approvals alongside Phase 4.2 derivation planner planning.

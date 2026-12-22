@@ -5,14 +5,29 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 
 from app.config import Settings, get_settings
 from app.knowledge.loader import load_knowledge_base
 from app.knowledge.registry import KnowledgeRegistry
+from app.schemas.attachments import (
+    AttachmentUploadItem,
+    AttachmentUploadResponse,
+    EquationStatusResponse,
+    ExtractionResponse,
+    RejectedAttachmentItem,
+)
 from app.schemas.requests import AnalyzeProblemRequest
 from app.schemas.responses import AnalyzeProblemResponse
 from app.services.analyze_service import analyze_problem
+from app.services.attachment_service import (
+    AttachmentValidationError,
+    delete_attachment,
+    load_attachment_metadata,
+    store_validated_attachment,
+)
+from app.services.extraction_service import ExtractionProvider, get_extraction_provider
 from app.services.health import get_health_status
 
 v1_router = APIRouter(prefix="/api/v1")
@@ -30,6 +45,12 @@ def get_registry(settings: Annotated[Settings, Depends(get_settings)]) -> Knowle
     return _get_cached_registry(str(settings.knowledge_base_dir.resolve()))
 
 
+def get_extraction_provider_dep(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ExtractionProvider:
+    return get_extraction_provider(settings)
+
+
 @v1_router.get("/health", summary="Versioned service health")
 def v1_health(
     settings: Annotated[Settings, Depends(get_settings)],
@@ -40,7 +61,8 @@ def v1_health(
     status["components"] = {
         "api": "ready",
         "knowledge_base": f"loaded ({len(registry.bundle.equations)} equations)",
-        "ai_model": "not_configured",
+        "ai_model": settings.ai_provider,
+        "ocr_extraction": settings.ocr_provider,
     }
     return status
 
@@ -100,3 +122,153 @@ def analyze_problem_endpoint(
     registry: Annotated[KnowledgeRegistry, Depends(get_registry)],
 ) -> AnalyzeProblemResponse:
     return analyze_problem(payload, registry)
+
+
+@v1_router.get(
+    "/knowledge/equations/{equation_id}/status",
+    response_model=EquationStatusResponse,
+    summary="Inspect target equation M1 scope and correction-blocking status",
+)
+def get_equation_status(
+    equation_id: str,
+    registry: Annotated[KnowledgeRegistry, Depends(get_registry)],
+) -> EquationStatusResponse:
+    eq = registry.get_equation(equation_id)
+    if eq is None:
+        raise HTTPException(status_code=404, detail=f"Equation '{equation_id}' not found.")
+
+    in_m1_scope = eq.layer == "M1"
+    blockers = registry.get_blocking_corrections([equation_id])
+    blocker_dicts: list[dict[str, object]] = [
+        {
+            "correction_id": b.correction_id,
+            "affected_record_id": b.affected_record_id,
+            "record_type": b.record_type,
+            "verification_status": b.verification_status,
+            "review_status": b.review_status,
+            "reason": b.reason,
+        }
+        for b in blockers
+    ]
+
+    if not in_m1_scope:
+        executable = False
+        reason = (
+            f"Equation {eq.original_equation_number} belongs to layer '{eq.layer or 'unspecified'}', "
+            "which is outside the active Medium 1 (M1) prototype scope."
+        )
+    elif blocker_dicts:
+        executable = False
+        corr_ids = ", ".join(
+            str(b["correction_id"] or b["affected_record_id"]) for b in blocker_dicts
+        )
+        reason = (
+            f"Blocked by unresolved/unapproved corrections in dependency closure: {corr_ids}."
+        )
+    else:
+        executable = True
+        reason = "Equation and all its dependencies are verified and within M1 scope."
+
+    return EquationStatusResponse(
+        equation_id=eq.id,
+        original_equation_number=eq.original_equation_number,
+        layer=eq.layer,
+        verification_status=eq.verification_status,
+        review_status=eq.review_status,
+        in_m1_scope=in_m1_scope,
+        executable=executable,
+        blocking_corrections=blocker_dicts,
+        reason=reason,
+    )
+
+
+@v1_router.post(
+    "/attachments",
+    response_model=AttachmentUploadResponse,
+    summary="Validate and store uploaded images or documents",
+)
+async def upload_attachments(
+    settings: Annotated[Settings, Depends(get_settings)],
+    files: Annotated[list[UploadFile], File(...)],
+) -> AttachmentUploadResponse:
+    if len(files) > settings.attachment_max_files_per_request:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Too many files ({len(files)}). Maximum allowed per request is "
+                f"{settings.attachment_max_files_per_request}."
+            ),
+        )
+
+    uploaded: list[AttachmentUploadItem] = []
+    rejected: list[RejectedAttachmentItem] = []
+    for file in files:
+        try:
+            item = await store_validated_attachment(file, settings)
+            uploaded.append(item)
+        except AttachmentValidationError as exc:
+            rejected.append(
+                RejectedAttachmentItem(
+                    filename=file.filename or "(unnamed)",
+                    reason=str(exc),
+                )
+            )
+    return AttachmentUploadResponse(attachments=uploaded, rejected=rejected)
+
+
+@v1_router.get(
+    "/attachments/{attachment_id}/preview",
+    summary="Serve a safe image preview for an uploaded image attachment",
+)
+def preview_attachment(
+    attachment_id: str,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> FileResponse:
+    loaded = load_attachment_metadata(attachment_id, settings)
+    if loaded is None:
+        raise HTTPException(status_code=404, detail="Attachment not found or expired.")
+    item, payload_path = loaded
+    if item.kind != "image":
+        raise HTTPException(
+            status_code=400,
+            detail="Inline preview is only supported for validated image attachments.",
+        )
+    return FileResponse(
+        path=payload_path,
+        media_type=item.mime_type,
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Content-Disposition": f'inline; filename="{item.sanitized_filename}"',
+        },
+    )
+
+
+@v1_router.delete(
+    "/attachments/{attachment_id}",
+    summary="Delete an uploaded attachment",
+)
+def remove_attachment(
+    attachment_id: str,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> dict[str, object]:
+    deleted = delete_attachment(attachment_id, settings)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Attachment not found.")
+    return {"attachment_id": attachment_id, "deleted": True}
+
+
+@v1_router.post(
+    "/attachments/{attachment_id}/extract",
+    response_model=ExtractionResponse,
+    summary="Extract candidate mathematical expressions from an uploaded attachment",
+)
+def extract_from_attachment(
+    attachment_id: str,
+    settings: Annotated[Settings, Depends(get_settings)],
+    provider: Annotated[ExtractionProvider, Depends(get_extraction_provider_dep)],
+) -> ExtractionResponse:
+    loaded = load_attachment_metadata(attachment_id, settings)
+    if loaded is None:
+        raise HTTPException(status_code=404, detail="Attachment not found or expired.")
+    item, payload_path = loaded
+    return provider.extract(item, payload_path)
