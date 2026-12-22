@@ -1,0 +1,45 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_002"
+    original_equation_number: "(2)"
+    source_page: 3
+    category: "governing"
+    layer: "M1"
+    latex: |
+      \frac{\partial \tau_{11}}{\partial x} + \frac{\partial \tau_{12}}{\partial y} + \frac{\partial \tau_{13}}{\partial z} = \rho_1 \frac{\partial^2 u_1}{\partial t^2}, \\
+      \frac{\partial \tau_{21}}{\partial x} + \frac{\partial \tau_{22}}{\partial y} + \frac{\partial \tau_{23}}{\partial z} = \rho_1 \frac{\partial^2 u_2}{\partial t^2}, \\
+      \frac{\partial \tau_{31}}{\partial x} + \frac{\partial \tau_{32}}{\partial y} + \frac{\partial \tau_{33}}{\partial z} = \rho_1 \frac{\partial^2 u_3}{\partial t^2}.
+    symbols: ["tau_ij", "rho_1", "u_1", "u_2", "u_3", "x", "y", "z", "t"]
+    assumptions: ["ASM_009"]
+    dependencies: []
+    description: "Equations of motion without body forces for the upper stratum M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_006"
+    original_equation_number: "(6)"
+    source_page: 4
+    category: "governing"
+    layer: "M1"
+    latex: |
+      2 B'_{22} \frac{\partial^2 u_2}{\partial y^2} + (B'_{22} - B'_{23}) \frac{\partial^2 u_2}{\partial z^2} + (B'_{22} + B'_{23}) \frac{\partial^2 u_3}{\partial y \partial z} + (B'_{22} - B'_{23}) a \left( \frac{\partial u_2}{\partial z} + \frac{\partial u_3}{\partial y} \right) \\
+      - 2 \rho'_1 \left[ \frac{\partial^2 u_2}{\partial t^2} - \epsilon_1^2 \left( \frac{\partial^4 u_2}{\partial y^2 \partial t^2} + \frac{\partial^4 u_2}{\partial z^2 \partial t^2} \right) \right] = 0
+    symbols: ["B_prime_ij", "u_2", "u_3", "a", "rho_prime_1", "epsilon_1", "y", "z", "t"]
+    assumptions: ["ASM_001", "ASM_002", "ASM_004", "ASM_005", "ASM_006", "ASM_009"]
+    dependencies: ["PAPER_EQ_001", "PAPER_EQ_002", "PAPER_EQ_003", "PAPER_EQ_004", "PAPER_EQ_005"]
+    description: "Nonlocal governing equation of motion in the y-direction for upper stratum M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_007"
+    original_equation_number: "(7)"
+    source_page: 4
+    category: "governing"
+    layer: "M1"
+    latex: |
+      (B'_{22} - B'_{23}) \frac{\partial^2 u_3}{\partial y^2} + 2 B'_{33} \frac{\partial^2 u_3}{\partial z^2} + (B'_{22} + B'_{23}) \frac{\partial^2 u_2}{\partial y \partial z} + 2 a \left( B'_{23} \frac{\partial u_2}{\partial y} + B'_{33} \frac{\partial u_3}{\partial z} \right) \\
+      - 2 \rho'_1 \left[ \frac{\partial^2 u_3}{\partial t^2} - \epsilon_1^2 \left( \frac{\partial^4 u_3}{\partial y^2 \partial t^2} + \frac{\partial^4 u_3}{\partial z^2 \partial t^2} \right) \right] = 0
+    symbols: ["B_prime_ij", "u_2", "u_3", "a", "rho_prime_1", "epsilon_1", "y", "z", "t"]
+    assumptions: ["ASM_001", "ASM_002", "ASM_004", "ASM_005", "ASM_006", "ASM_009"]
+    dependencies: ["PAPER_EQ_001", "PAPER_EQ_002", "PAPER_EQ_003", "PAPER_EQ_004", "PAPER_EQ_005"]
+    description: "Nonlocal governing equation of motion in the z-direction for upper stratum M1."
+    verification_status: "verified"

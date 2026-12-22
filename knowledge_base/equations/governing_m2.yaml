@@ -1,0 +1,30 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_021"
+    original_equation_number: "(21)"
+    source_page: 6
+    category: "governing"
+    layer: "M2"
+    latex: |
+      C'_{22} \frac{\partial^2 v_2}{\partial y^2} + 2 C'_{24} \frac{\partial^2 v_2}{\partial y \partial z} + C'_{44} \frac{\partial^2 v_2}{\partial z^2} + \log b \left( C'_{24} \frac{\partial v_2}{\partial y} + C'_{44} \frac{\partial v_2}{\partial z} \right) + C'_{24} \frac{\partial^2 v_3}{\partial y^2} + (C'_{23} + C'_{44}) \frac{\partial^2 v_3}{\partial y \partial z} \\
+      + C'_{34} \frac{\partial^2 v_3}{\partial z^2} + \log b \left( C'_{44} \frac{\partial v_3}{\partial y} + C'_{34} \frac{\partial v_3}{\partial z} \right) - \rho'_2 \frac{\partial^2 v_2}{\partial t^2} - \rho'_2 \epsilon_2^2 \left( \frac{\partial^4 v_2}{\partial y^2 \partial t^2} + \frac{\partial^4 v_2}{\partial z^2 \partial t^2} \right) = 0
+    symbols: ["C_prime_ij", "v_2", "v_3", "b", "rho_prime_2", "epsilon_2", "y", "z", "t"]
+    assumptions: ["ASM_001", "ASM_002", "ASM_004", "ASM_007", "ASM_008", "ASM_009"]
+    dependencies: ["PAPER_EQ_001", "PAPER_EQ_004", "PAPER_EQ_019", "PAPER_EQ_020"]
+    description: "Nonlocal governing equation of motion in the y-direction for lower monoclinic substrate M2."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_022"
+    original_equation_number: "(22)"
+    source_page: 6
+    category: "governing"
+    layer: "M2"
+    latex: |
+      C'_{24} \frac{\partial^2 v_2}{\partial y^2} + (C'_{23} + C'_{44}) \frac{\partial^2 v_2}{\partial y \partial z} + C'_{34} \frac{\partial^2 v_2}{\partial z^2} + \log b \left( C'_{23} \frac{\partial v_2}{\partial y} + C'_{34} \frac{\partial v_2}{\partial z} \right) + C'_{44} \frac{\partial^2 v_3}{\partial y^2} + 2 C'_{34} \frac{\partial^2 v_3}{\partial y \partial z} \\
+      + C'_{33} \frac{\partial^2 v_3}{\partial z^2} + \log b \left( C'_{34} \frac{\partial v_3}{\partial y} + C'_{33} \frac{\partial v_3}{\partial z} \right) - \rho'_2 \frac{\partial^2 v_3}{\partial t^2} + \rho'_2 \epsilon_2^2 \left( \frac{\partial^4 v_3}{\partial y^2 \partial t^2} + \frac{\partial^4 v_3}{\partial z^2 \partial t^2} \right) = 0
+    symbols: ["C_prime_ij", "v_2", "v_3", "b", "rho_prime_2", "epsilon_2", "y", "z", "t"]
+    assumptions: ["ASM_001", "ASM_002", "ASM_004", "ASM_007", "ASM_008", "ASM_009"]
+    dependencies: ["PAPER_EQ_001", "PAPER_EQ_004", "PAPER_EQ_019", "PAPER_EQ_020"]
+    description: "Nonlocal governing equation of motion in the z-direction for lower monoclinic substrate M2."
+    verification_status: "verified"

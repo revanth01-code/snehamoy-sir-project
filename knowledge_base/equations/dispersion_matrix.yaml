@@ -1,0 +1,368 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equation_id: "PAPER_EQ_049"
+original_equation_number: "(49)"
+dimensions: [6, 6]
+unknown_vector: ["D_11", "D_12", "D_21", "D_22", "R_21", "R_22"]
+elements:
+  # Row 1 (from Eq. 43)
+  - row: 1
+    col: 1
+    symbol: "Delta_11"
+    latex: "(s_1 \\gamma_1 + i) e^{-k s_1 H}"
+    source_reference: "Appendix A (p. 16), Eq. (43)"
+    source_page: 16
+    symbols: ["s_1", "gamma_1", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_043"]
+    verification_status: "verified"
+  - row: 1
+    col: 2
+    symbol: "Delta_12"
+    latex: "(s_2 \\gamma_2 + i) e^{-k s_2 H}"
+    source_reference: "Appendix A (p. 16), Eq. (43)"
+    source_page: 16
+    symbols: ["s_2", "gamma_2", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_043"]
+    verification_status: "verified"
+  - row: 1
+    col: 3
+    symbol: "Delta_13"
+    latex: "(i - s_1 \\gamma_3) e^{k s_1 H}"
+    source_reference: "Appendix A (p. 16), Eq. (43)"
+    source_page: 16
+    symbols: ["s_1", "gamma_3", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_043"]
+    verification_status: "verified"
+  - row: 1
+    col: 4
+    symbol: "Delta_14"
+    latex: "(i - s_2 \\gamma_4) e^{k s_2 H}"
+    source_reference: "Appendix A (p. 16), Eq. (43)"
+    source_page: 16
+    symbols: ["s_2", "gamma_4", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_043"]
+    verification_status: "verified"
+  - row: 1
+    col: 5
+    symbol: "Delta_15"
+    latex: "0"
+    source_reference: "Appendix A (p. 16), Eq. (43)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_043"]
+    verification_status: "verified"
+  - row: 1
+    col: 6
+    symbol: "Delta_16"
+    latex: "0"
+    source_reference: "Appendix A (p. 16), Eq. (43)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_043"]
+    verification_status: "verified"
+
+  # Row 2 (from Eq. 44)
+  - row: 2
+    col: 1
+    symbol: "Delta_21"
+    latex: "(B'_{23} \\gamma_1 i + B'_{33} s_1) e^{-k s_1 H}"
+    source_reference: "Appendix A (p. 16), Eq. (44)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_1", "s_1", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_044"]
+    verification_status: "verified"
+  - row: 2
+    col: 2
+    symbol: "Delta_22"
+    latex: "(B'_{23} \\gamma_2 i + B'_{33} s_2) e^{-k s_2 H}"
+    source_reference: "Appendix A (p. 16), Eq. (44)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_2", "s_2", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_044"]
+    verification_status: "verified"
+  - row: 2
+    col: 3
+    symbol: "Delta_23"
+    latex: "(B'_{23} \\gamma_3 i + B'_{33} s_1) e^{k s_1 H}"
+    source_reference: "Appendix A (p. 16), Eq. (44)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_3", "s_1", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_044"]
+    verification_status: "needs_review"
+    source_latex: "(B'_{23} \\gamma_3 i + B'_{33} s_1) e^{k s_1 H}"
+    computational_latex: "(B'_{23} \\gamma_3 i - B'_{33} s_1) e^{k s_1 H}"
+    correction_reason: "CORR_004: Differentiating D_21 e^{-k s_1 z} w.r.t. z in tau_33 brings down -k s_1, matching Eq. (44)."
+    supporting_equations: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_038", "PAPER_EQ_044"]
+    review_status: "correction_justified"
+    notes: "Appendix A prints + B'_{33} s_1 whereas Eq. (44) prints - B'_{33} s_1."
+  - row: 2
+    col: 4
+    symbol: "Delta_24"
+    latex: "(B'_{23} \\gamma_4 i + B'_{33} s_2) e^{k s_2 H}"
+    source_reference: "Appendix A (p. 16), Eq. (44)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_4", "s_2", "k", "H", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_044"]
+    verification_status: "needs_review"
+    source_latex: "(B'_{23} \\gamma_4 i + B'_{33} s_2) e^{k s_2 H}"
+    computational_latex: "(B'_{23} \\gamma_4 i - B'_{33} s_2) e^{k s_2 H}"
+    correction_reason: "CORR_004: Differentiating D_22 e^{-k s_2 z} w.r.t. z in tau_33 brings down -k s_2, matching Eq. (44)."
+    supporting_equations: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_038", "PAPER_EQ_044"]
+    review_status: "correction_justified"
+    notes: "Appendix A prints + B'_{33} s_2 whereas Eq. (44) prints - B'_{33} s_2."
+  - row: 2
+    col: 5
+    symbol: "Delta_25"
+    latex: "0"
+    source_reference: "Appendix A (p. 16), Eq. (44)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_044"]
+    verification_status: "verified"
+  - row: 2
+    col: 6
+    symbol: "Delta_26"
+    latex: "0"
+    source_reference: "Appendix A (p. 16), Eq. (44)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_044"]
+    verification_status: "verified"
+
+  # Row 3 (from Eq. 45)
+  - row: 3
+    col: 1
+    symbol: "Delta_31"
+    latex: "(B'_{22} - B'_{23})(s_1 \\gamma_1 + i)"
+    source_reference: "Appendix A (p. 16), Eq. (45)"
+    source_page: 16
+    symbols: ["B_prime_ij", "s_1", "gamma_1", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_045"]
+    verification_status: "verified"
+  - row: 3
+    col: 2
+    symbol: "Delta_32"
+    latex: "(B'_{22} - B'_{23})(s_2 \\gamma_2 + i)"
+    source_reference: "Appendix A (p. 16), Eq. (45)"
+    source_page: 16
+    symbols: ["B_prime_ij", "s_2", "gamma_2", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_045"]
+    verification_status: "verified"
+  - row: 3
+    col: 3
+    symbol: "Delta_33"
+    latex: "(B'_{22} - B'_{23})(i - s_1 \\gamma_3)"
+    source_reference: "Appendix A (p. 16), Eq. (45)"
+    source_page: 16
+    symbols: ["B_prime_ij", "s_1", "gamma_3", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_045"]
+    verification_status: "verified"
+  - row: 3
+    col: 4
+    symbol: "Delta_34"
+    latex: "(B'_{22} - B'_{23})(i - s_2 \\gamma_4)"
+    source_reference: "Appendix A (p. 16), Eq. (45)"
+    source_page: 16
+    symbols: ["B_prime_ij", "s_2", "gamma_4", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_045"]
+    verification_status: "verified"
+  - row: 3
+    col: 5
+    symbol: "Delta_35"
+    latex: "2[C'_{34} q_1 - (C'_{24} i - C'_{44} q_1)\\eta_3 - C'_{44} i]"
+    source_reference: "Appendix A (p. 16), Eq. (45)"
+    source_page: 16
+    symbols: ["C_prime_ij", "q_1", "eta_3", "i_unit"]
+    dependencies: ["PAPER_EQ_029", "PAPER_EQ_032", "PAPER_EQ_045"]
+    verification_status: "needs_review"
+    notes: "Verify factor of 2 against Eq. (19) and Eq. (41)."
+  - row: 3
+    col: 6
+    symbol: "Delta_36"
+    latex: "2[C'_{34} q_2 - (C'_{24} i - C'_{44} q_2)\\eta_4 - C'_{44} i]"
+    source_reference: "Appendix A (p. 16), Eq. (45)"
+    source_page: 16
+    symbols: ["C_prime_ij", "q_2", "eta_4", "i_unit"]
+    dependencies: ["PAPER_EQ_029", "PAPER_EQ_032", "PAPER_EQ_045"]
+    verification_status: "needs_review"
+    notes: "Verify factor of 2 against Eq. (19) and Eq. (41)."
+
+  # Row 4 (from Eq. 46)
+  - row: 4
+    col: 1
+    symbol: "Delta_41"
+    latex: "B'_{23} i \\gamma_1 + B'_{33} s_1"
+    source_reference: "Appendix A (p. 16), Eq. (46)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_1", "s_1", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_046"]
+    verification_status: "verified"
+  - row: 4
+    col: 2
+    symbol: "Delta_42"
+    latex: "B'_{23} i \\gamma_2 + B'_{33} s_2"
+    source_reference: "Appendix A (p. 16), Eq. (46)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_2", "s_2", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_046"]
+    verification_status: "verified"
+  - row: 4
+    col: 3
+    symbol: "Delta_43"
+    latex: "B'_{23} i \\gamma_3 + B'_{33} s_1"
+    source_reference: "Appendix A (p. 16), Eq. (46)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_3", "s_1", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_046"]
+    verification_status: "needs_review"
+    source_latex: "B'_{23} i \\gamma_3 + B'_{33} s_1"
+    computational_latex: "B'_{23} i \\gamma_3 - B'_{33} s_1"
+    correction_reason: "CORR_006: Differentiating D_21 e^{-k s_1 z} w.r.t. z in tau_33 brings down -k s_1, matching Eq. (46)."
+    supporting_equations: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_042", "PAPER_EQ_046"]
+    review_status: "correction_justified"
+    notes: "Appendix A prints + B'_{33} s_1 whereas Eq. (46) prints - B'_{33} s_1."
+  - row: 4
+    col: 4
+    symbol: "Delta_44"
+    latex: "B'_{23} i \\gamma_4 + B'_{33} s_2"
+    source_reference: "Appendix A (p. 16), Eq. (46)"
+    source_page: 16
+    symbols: ["B_prime_ij", "gamma_4", "s_2", "i_unit"]
+    dependencies: ["PAPER_EQ_014", "PAPER_EQ_017", "PAPER_EQ_046"]
+    verification_status: "needs_review"
+    source_latex: "B'_{23} i \\gamma_4 + B'_{33} s_2"
+    computational_latex: "B'_{23} i \\gamma_4 - B'_{33} s_2"
+    correction_reason: "CORR_006: Differentiating D_22 e^{-k s_2 z} w.r.t. z in tau_33 brings down -k s_2, matching Eq. (46)."
+    supporting_equations: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_042", "PAPER_EQ_046"]
+    review_status: "correction_justified"
+    notes: "Appendix A prints + B'_{33} s_2 whereas Eq. (46) prints - B'_{33} s_2."
+  - row: 4
+    col: 5
+    symbol: "Delta_45"
+    latex: "C'_{33} q_1 - (C'_{23} i - C'_{34} q_1)\\eta_3 - C'_{34} i"
+    source_reference: "Appendix A (p. 16), Eq. (46)"
+    source_page: 16
+    symbols: ["C_prime_ij", "q_1", "eta_3", "i_unit"]
+    dependencies: ["PAPER_EQ_029", "PAPER_EQ_032", "PAPER_EQ_046"]
+    verification_status: "verified"
+  - row: 4
+    col: 6
+    symbol: "Delta_46"
+    latex: "C'_{33} q_2 - (C'_{23} i - C'_{34} q_2)\\eta_4 - C'_{34} i"
+    source_reference: "Appendix A (p. 16), Eq. (46)"
+    source_page: 16
+    symbols: ["C_prime_ij", "q_2", "eta_4", "i_unit"]
+    dependencies: ["PAPER_EQ_029", "PAPER_EQ_032", "PAPER_EQ_046"]
+    verification_status: "verified"
+
+  # Row 5 (from Eq. 47)
+  - row: 5
+    col: 1
+    symbol: "Delta_51"
+    latex: "\\gamma_1"
+    source_reference: "Appendix A (p. 16), Eq. (47)"
+    source_page: 16
+    symbols: ["gamma_1"]
+    dependencies: ["PAPER_EQ_017", "PAPER_EQ_047"]
+    verification_status: "verified"
+  - row: 5
+    col: 2
+    symbol: "Delta_52"
+    latex: "\\gamma_2"
+    source_reference: "Appendix A (p. 16), Eq. (47)"
+    source_page: 16
+    symbols: ["gamma_2"]
+    dependencies: ["PAPER_EQ_017", "PAPER_EQ_047"]
+    verification_status: "verified"
+  - row: 5
+    col: 3
+    symbol: "Delta_53"
+    latex: "\\gamma_3"
+    source_reference: "Appendix A (p. 16), Eq. (47)"
+    source_page: 16
+    symbols: ["gamma_3"]
+    dependencies: ["PAPER_EQ_017", "PAPER_EQ_047"]
+    verification_status: "verified"
+  - row: 5
+    col: 4
+    symbol: "Delta_54"
+    latex: "\\gamma_4"
+    source_reference: "Appendix A (p. 16), Eq. (47)"
+    source_page: 16
+    symbols: ["gamma_4"]
+    dependencies: ["PAPER_EQ_017", "PAPER_EQ_047"]
+    verification_status: "verified"
+  - row: 5
+    col: 5
+    symbol: "Delta_55"
+    latex: "-\\eta_3"
+    source_reference: "Appendix A (p. 16), Eq. (47)"
+    source_page: 16
+    symbols: ["eta_3"]
+    dependencies: ["PAPER_EQ_032", "PAPER_EQ_047"]
+    verification_status: "verified"
+  - row: 5
+    col: 6
+    symbol: "Delta_56"
+    latex: "-\\eta_4"
+    source_reference: "Appendix A (p. 16), Eq. (47)"
+    source_page: 16
+    symbols: ["eta_4"]
+    dependencies: ["PAPER_EQ_032", "PAPER_EQ_047"]
+    verification_status: "verified"
+
+  # Row 6 (from Eq. 48)
+  - row: 6
+    col: 1
+    symbol: "Delta_61"
+    latex: "1"
+    source_reference: "Appendix A (p. 16), Eq. (48)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_048"]
+    verification_status: "verified"
+  - row: 6
+    col: 2
+    symbol: "Delta_62"
+    latex: "1"
+    source_reference: "Appendix A (p. 16), Eq. (48)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_048"]
+    verification_status: "verified"
+  - row: 6
+    col: 3
+    symbol: "Delta_63"
+    latex: "1"
+    source_reference: "Appendix A (p. 16), Eq. (48)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_048"]
+    verification_status: "verified"
+  - row: 6
+    col: 4
+    symbol: "Delta_64"
+    latex: "1"
+    source_reference: "Appendix A (p. 16), Eq. (48)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_048"]
+    verification_status: "verified"
+  - row: 6
+    col: 5
+    symbol: "Delta_65"
+    latex: "-1"
+    source_reference: "Appendix A (p. 16), Eq. (48)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_048"]
+    verification_status: "verified"
+  - row: 6
+    col: 6
+    symbol: "Delta_66"
+    latex: "-1"
+    source_reference: "Appendix A (p. 16), Eq. (48)"
+    source_page: 16
+    symbols: []
+    dependencies: ["PAPER_EQ_048"]
+    verification_status: "verified"

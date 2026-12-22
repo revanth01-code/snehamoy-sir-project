@@ -1,0 +1,140 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_039"
+    original_equation_number: "(39)"
+    source_page: 8
+    category: "interface"
+    layer: "interface"
+    latex: "u_2 = v_2, \\quad \\text{at } z = 0"
+    symbols: ["u_2", "v_2", "z"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_018", "PAPER_EQ_036"]
+    description: "Continuity of y-displacement across the welded interface z = 0."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_040"
+    original_equation_number: "(40)"
+    source_page: 8
+    category: "interface"
+    layer: "interface"
+    latex: "u_3 = v_3, \\quad \\text{at } z = 0"
+    symbols: ["u_3", "v_3", "z"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_018", "PAPER_EQ_036"]
+    description: "Continuity of z-displacement across the welded interface z = 0."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_041"
+    original_equation_number: "(41)"
+    source_page: 8
+    category: "interface"
+    layer: "interface"
+    latex: "(1 - \\epsilon_1^2 \\nabla^2)\\tau_{23} = (1 - \\epsilon_2^2 \\nabla^2)\\sigma_{23}, \\quad \\text{at } z = 0"
+    symbols: ["epsilon_1", "epsilon_2", "nabla_sq", "tau_ij", "sigma_ij", "z"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_003", "PAPER_EQ_019"]
+    description: "Continuity of nonlocal shear traction across the welded interface z = 0."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_042"
+    original_equation_number: "(42)"
+    source_page: 8
+    category: "interface"
+    layer: "interface"
+    latex: "(1 - \\epsilon_1^2 \\nabla^2)\\tau_{33} = (1 - \\epsilon_2^2 \\nabla^2)\\sigma_{33}, \\quad \\text{at } z = 0"
+    symbols: ["epsilon_1", "epsilon_2", "nabla_sq", "tau_ij", "sigma_ij", "z"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_003", "PAPER_EQ_019"]
+    description: "Continuity of nonlocal normal traction across the welded interface z = 0."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_043"
+    original_equation_number: "(43)"
+    source_page: 8
+    category: "algebraic_system"
+    layer: "layered_system"
+    latex: "(s_1 \\gamma_1 + i) D_{11} e^{-k s_1 H} + (s_2 \\gamma_2 + i) D_{12} e^{-k s_2 H} + (i - s_1 \\gamma_3) D_{21} e^{k s_1 H} + (i - s_2 \\gamma_4) D_{22} e^{k s_2 H} = 0"
+    symbols: ["s_1", "s_2", "gamma_1", "gamma_2", "gamma_3", "gamma_4", "D_11", "D_12", "D_21", "D_22", "k", "H", "i_unit"]
+    assumptions: ["ASM_011"]
+    dependencies: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_037"]
+    description: "First homogeneous algebraic equation obtained from shear traction-free condition (37) at z = -H."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_044"
+    original_equation_number: "(44)"
+    source_page: 8
+    category: "algebraic_system"
+    layer: "layered_system"
+    latex: |
+      (B'_{23} i \\gamma_1 + B'_{33} s_1) D_{11} e^{-k s_1 H} + (B'_{23} i \\gamma_2 + B'_{33} s_2) D_{12} e^{-k s_2 H} + (B'_{23} i \\gamma_3 - B'_{33} s_1) D_{21} e^{k s_1 H} \\
+      + (B'_{23} i \\gamma_4 - B'_{33} s_2) D_{22} e^{k s_2 H} = 0
+    symbols: ["B_prime_ij", "gamma_1", "gamma_2", "gamma_3", "gamma_4", "s_1", "s_2", "D_11", "D_12", "D_21", "D_22", "k", "H", "i_unit"]
+    assumptions: ["ASM_011"]
+    dependencies: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_038"]
+    description: "Second homogeneous algebraic equation obtained from normal traction-free condition (38) at z = -H."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_045"
+    original_equation_number: "(45)"
+    source_page: 8
+    category: "algebraic_system"
+    layer: "layered_system"
+    latex: |
+      (B'_{22} - B'_{23})(s_1 \\gamma_1 + i) D_{11} + (B'_{22} - B'_{23})(s_2 \\gamma_2 + i) D_{12} + (B'_{22} - B'_{23})(i - s_1 \\gamma_3) D_{21} \\
+      + (B'_{22} - B'_{23})(i - s_2 \\gamma_4) D_{22} + 2[C'_{34} q_1 - (C'_{24} i - C'_{44} q_1)\\eta_3 - C'_{44} i] R_{21} \\
+      + 2[C'_{34} q_2 - (C'_{24} i - C'_{44} q_2)\\eta_4 - C'_{44} i] R_{22} = 0
+    symbols: ["B_prime_ij", "C_prime_ij", "s_1", "s_2", "q_1", "q_2", "gamma_1", "gamma_2", "gamma_3", "gamma_4", "eta_3", "eta_4", "D_11", "D_12", "D_21", "D_22", "R_21", "R_22", "i_unit"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_019", "PAPER_EQ_036", "PAPER_EQ_041"]
+    description: "Third homogeneous algebraic equation obtained from shear traction continuity (41) at z = 0."
+    verification_status: "needs_review"
+    notes: "Factor of 2 and sign/indices in M2 traction terms should be checked against (19) and (41)."
+
+  - id: "PAPER_EQ_046"
+    original_equation_number: "(46)"
+    source_page: 8
+    category: "algebraic_system"
+    layer: "layered_system"
+    latex: |
+      (B'_{23} i \\gamma_1 + B'_{33} s_1) D_{11} + (B'_{23} i \\gamma_2 + B'_{33} s_2) D_{12} + (B'_{23} i \\gamma_3 - B'_{33} s_1) D_{21} + (B'_{23} i \\gamma_4 - B'_{33} s_2) D_{22} \\
+      + 2[C'_{34} q_1 - (C'_{24} i - C'_{44} q_1)\\eta_3 - C'_{44} i] R_{21} + 2[C'_{34} q_2 - (C'_{24} i - C'_{44} q_2)\\eta_4 - C'_{44} i] R_{22} = 0
+    symbols: ["B_prime_ij", "C_prime_ij", "s_1", "s_2", "q_1", "q_2", "gamma_1", "gamma_2", "gamma_3", "gamma_4", "eta_3", "eta_4", "D_11", "D_12", "D_21", "D_22", "R_21", "R_22", "i_unit"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_019", "PAPER_EQ_036", "PAPER_EQ_042"]
+    description: "Fourth homogeneous algebraic equation obtained from normal traction continuity (42) at z = 0."
+    verification_status: "needs_review"
+    source_latex: |
+      (B'_{23} i \\gamma_1 + B'_{33} s_1) D_{11} + (B'_{23} i \\gamma_2 + B'_{33} s_2) D_{12} + (B'_{23} i \\gamma_3 - B'_{33} s_1) D_{21} + (B'_{23} i \\gamma_4 - B'_{33} s_2) D_{22} \\
+      + 2[C'_{34} q_1 - (C'_{24} i - C'_{44} q_1)\\eta_3 - C'_{44} i] R_{21} + 2[C'_{34} q_2 - (C'_{24} i - C'_{44} q_2)\\eta_4 - C'_{44} i] R_{22} = 0
+    computational_latex: |
+      (B'_{23} i \\gamma_1 + B'_{33} s_1) D_{11} + (B'_{23} i \\gamma_2 + B'_{33} s_2) D_{12} + (B'_{23} i \\gamma_3 - B'_{33} s_1) D_{21} + (B'_{23} i \\gamma_4 - B'_{33} s_2) D_{22} \\
+      + [C'_{33} q_1 - (C'_{23} i - C'_{34} q_1)\\eta_3 - C'_{34} i] R_{21} + [C'_{33} q_2 - (C'_{23} i - C'_{34} q_2)\\eta_4 - C'_{34} i] R_{22} = 0
+    correction_reason: "CORR_006: Direct substitution of Eq. (36) into Eq. (19) sigma_33 and Eq. (42) matches Appendix A Delta_45 and Delta_46."
+    supporting_equations: ["PAPER_EQ_019", "PAPER_EQ_036", "PAPER_EQ_042", "PAPER_EQ_049"]
+    review_status: "correction_justified"
+    notes: "PDF repeats M2 bracket from (45) in (46), whereas Appendix A Delta_45 and Delta_46 use C'_{33}q_1 - (C'_{23}i - C'_{34}q_1)eta_3 - C'_{34}i."
+
+  - id: "PAPER_EQ_047"
+    original_equation_number: "(47)"
+    source_page: 8
+    category: "algebraic_system"
+    layer: "layered_system"
+    latex: "\\gamma_1 D_{11} + \\gamma_2 D_{12} + \\gamma_3 D_{21} + \\gamma_4 D_{22} - \\eta_3 R_{21} - \\eta_4 R_{22} = 0"
+    symbols: ["gamma_1", "gamma_2", "gamma_3", "gamma_4", "eta_3", "eta_4", "D_11", "D_12", "D_21", "D_22", "R_21", "R_22"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_018", "PAPER_EQ_036", "PAPER_EQ_039"]
+    description: "Fifth homogeneous algebraic equation obtained from y-displacement continuity (39) at z = 0."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_048"
+    original_equation_number: "(48)"
+    source_page: 8
+    category: "algebraic_system"
+    layer: "layered_system"
+    latex: "D_{11} + D_{12} + D_{21} + D_{22} - R_{21} - R_{22} = 0"
+    symbols: ["D_11", "D_12", "D_21", "D_22", "R_21", "R_22"]
+    assumptions: ["ASM_012"]
+    dependencies: ["PAPER_EQ_018", "PAPER_EQ_036", "PAPER_EQ_040"]
+    description: "Sixth homogeneous algebraic equation obtained from z-displacement continuity (40) at z = 0."
+    verification_status: "verified"

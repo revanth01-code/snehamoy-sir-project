@@ -1,0 +1,372 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_008"
+    original_equation_number: "(8)"
+    source_page: 4
+    category: "displacement_solution"
+    layer: "M1"
+    latex: |
+      u_2(y,z,t) = \left( A_1 e^{ksz} + A_2 e^{-ksz} \right) e^{ik(y-ct)}, \\
+      u_3(y,z,t) = \left( D_1 e^{ksz} + D_2 e^{-ksz} \right) e^{ik(y-ct)}.
+    symbols: ["u_2", "u_3", "A_1", "A_2", "D_1", "D_2", "k", "s", "c", "y", "z", "t", "i_unit"]
+    assumptions: ["ASM_001", "ASM_002"]
+    dependencies: ["PAPER_EQ_006", "PAPER_EQ_007"]
+    description: "Assumed harmonic Rayleigh-type wave trial solution in upper stratum M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_009"
+    original_equation_number: "(9)"
+    source_page: 4
+    category: "algebraic_system"
+    layer: "M1"
+    latex: |
+      \left[ -2B'_{22} + (B'_{22} - B'_{23})s^2 + (B'_{22} - B'_{23})\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\} \right] A_1 \\
+      + \left[ (B'_{22} + B'_{23})is + (B'_{22} - B'_{23})\frac{a}{k}i \right] D_1 = 0
+    symbols: ["B_prime_ij", "s", "a", "k", "rho_prime_1", "c", "epsilon_1", "A_1", "D_1", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_006", "PAPER_EQ_008"]
+    description: "Coefficient of e^{ksz} from substituting Eq. (8) into M1 y-equation of motion (6)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_010"
+    original_equation_number: "(10)"
+    source_page: 4
+    category: "algebraic_system"
+    layer: "M1"
+    latex: |
+      \left[ -2B'_{22} + (B'_{22} - B'_{23})s^2 - (B'_{22} - B'_{23})\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\} \right] A_2 \\
+      + \left[ (B'_{22} - B'_{23})\frac{a}{k}i - (B'_{22} + B'_{23})is \right] D_2 = 0
+    symbols: ["B_prime_ij", "s", "a", "k", "rho_prime_1", "c", "epsilon_1", "A_2", "D_2", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_006", "PAPER_EQ_008"]
+    description: "Coefficient of e^{-ksz} from substituting Eq. (8) into M1 y-equation of motion (6)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_011"
+    original_equation_number: "(11)"
+    source_page: 5
+    category: "algebraic_system"
+    layer: "M1"
+    latex: |
+      \left[ (B'_{22} + B'_{23})is + 2 B'_{23}\frac{a}{k}i \right] A_1 \\
+      + \left[ -(B'_{22} - B'_{23}) + 2 B'_{33} s^2 + 2 B'_{33}\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\} \right] D_1 = 0
+    symbols: ["B_prime_ij", "s", "a", "k", "rho_prime_1", "c", "epsilon_1", "A_1", "D_1", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_007", "PAPER_EQ_008"]
+    description: "Coefficient of e^{ksz} from substituting Eq. (8) into M1 z-equation of motion (7)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_012"
+    original_equation_number: "(12)"
+    source_page: 5
+    category: "algebraic_system"
+    layer: "M1"
+    latex: |
+      \left[ -(B'_{22} + B'_{23})is + 2 B'_{23}\frac{a}{k}i \right] A_2 \\
+      + \left[ -(B'_{22} - B'_{23}) + 2 B'_{33} s^2 - 2 B'_{33}\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\} \right] D_2 = 0
+    symbols: ["B_prime_ij", "s", "a", "k", "rho_prime_1", "c", "epsilon_1", "A_2", "D_2", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_007", "PAPER_EQ_008"]
+    description: "Coefficient of e^{-ksz} from substituting Eq. (8) into M1 z-equation of motion (7)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_013"
+    original_equation_number: "(13)"
+    source_page: 5
+    category: "characteristic"
+    layer: "M1"
+    latex: |
+      \frac{A_1}{D_1} \equiv -\frac{(B'_{22} + B'_{23})is + (B'_{22} - B'_{23})\frac{a}{k}i}{-2B'_{22} + (B'_{22} - B'_{23})s^2 + (B'_{22} - B'_{23})\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\}} \\
+      = \frac{-(B'_{22} - B'_{23}) + 2 B'_{33} s^2 - 2 B'_{33}\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\}}{(B'_{22} - B'_{23})is + 2 B'_{23}\frac{a}{k}i}
+    symbols: ["A_1", "D_1", "B_prime_ij", "s", "a", "k", "rho_prime_1", "c", "epsilon_1", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_009", "PAPER_EQ_011"]
+    description: "Amplitude ratio A_1/D_1 for M1 obtained from Eqs. (9) and (11)."
+    verification_status: "needs_review"
+    source_latex: |
+      \frac{A_1}{D_1} \equiv -\frac{(B'_{22} + B'_{23})is + (B'_{22} - B'_{23})\frac{a}{k}i}{-2B'_{22} + (B'_{22} - B'_{23})s^2 + (B'_{22} - B'_{23})\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\}} \\
+      = \frac{-(B'_{22} - B'_{23}) + 2 B'_{33} s^2 - 2 B'_{33}\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\}}{(B'_{22} - B'_{23})is + 2 B'_{23}\frac{a}{k}i}
+    computational_latex: |
+      \frac{A_1}{D_1} \equiv -\frac{(B'_{22} + B'_{23})is + (B'_{22} - B'_{23})\frac{a}{k}i}{-2B'_{22} + (B'_{22} - B'_{23})s^2 + (B'_{22} - B'_{23})\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\}} \\
+      = \frac{-(B'_{22} - B'_{23}) + 2 B'_{33} s^2 + 2 B'_{33}\frac{a}{k}s + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s^2)\}}{(B'_{22} + B'_{23})is + 2 B'_{23}\frac{a}{k}i}
+    correction_reason: "CORR_001: Cross-multiplying Eqs. (9) and (11) requires (B'_{22}+B'_{23})is in the second denominator and +2B'_{33}(a/k)s in the second numerator."
+    supporting_equations: ["PAPER_EQ_009", "PAPER_EQ_011"]
+    review_status: "correction_justified"
+    notes: "PDF prints (B'_{22} - B'_{23})is in the second denominator and -2B'_{33}(a/k)s in the second numerator."
+
+  - id: "PAPER_EQ_014"
+    original_equation_number: "(14)"
+    source_page: 5
+    category: "characteristic"
+    layer: "M1"
+    latex: "F_1 s^4 + F_2 s^3 + F_3 s^2 + F_4 s + F_5 = 0"
+    symbols: ["F_1", "F_2", "F_3", "F_4", "F_5", "s"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_013"]
+    description: "Quartic characteristic equation for depth parameter s in upper stratum M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_015"
+    original_equation_number: "(15)"
+    source_page: 5
+    category: "displacement_solution"
+    layer: "M1"
+    latex: |
+      u_2(y,z,t) = \left( A_{11} e^{k s_1 z} + A_{12} e^{k s_2 z} + A_{21} e^{-k s_1 z} + A_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}, \\
+      u_3(y,z,t) = \left( D_{11} e^{k s_1 z} + D_{12} e^{k s_2 z} + D_{21} e^{-k s_1 z} + D_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}.
+    symbols: ["u_2", "u_3", "A_11", "A_12", "A_21", "A_22", "D_11", "D_12", "D_21", "D_22", "k", "s_1", "s_2", "c", "y", "z", "t", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_008", "PAPER_EQ_014"]
+    description: "General displacement solution in M1 using two positive real roots s_1 and s_2 of Eq. (14)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_016"
+    original_equation_number: "(16)"
+    source_page: 5
+    category: "displacement_solution"
+    layer: "M1"
+    latex: "A_{11} = \\gamma_1 D_{11},\\; A_{12} = \\gamma_2 D_{12},\\; A_{21} = \\gamma_3 D_{21},\\; A_{22} = \\gamma_4 D_{22}"
+    symbols: ["A_11", "A_12", "A_21", "A_22", "D_11", "D_12", "D_21", "D_22", "gamma_1", "gamma_2", "gamma_3", "gamma_4"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_013", "PAPER_EQ_015"]
+    description: "Amplitude coupling relations between A_ij and D_ij in M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_017"
+    original_equation_number: "(17)"
+    source_page: 5
+    category: "characteristic"
+    layer: "M1"
+    latex: |
+      \gamma_{1,2} = -\frac{(B'_{22} + B'_{23}) i s_{1,2} + (B'_{22} - B'_{23}) \frac{a}{k} i}{-2B'_{22} + (B'_{22} - B'_{23})s_{1,2}^2 + (B'_{22} - B'_{23})\frac{a}{k}s_{1,2} + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s_{1,2}^2)\}}, \\
+      \gamma_{3,4} = -\frac{-(B'_{22} + B'_{23}) i s_{1,2} + (B'_{22} - B'_{23}) \frac{a}{k} i}{-2B'_{22} + (B'_{22} - B'_{23})s_{1,2}^2 - (B'_{22} - B'_{23})\frac{a}{k}s_{1,2} + 2\rho'_1 c^2 \{1 + k^2 \epsilon_1^2 (1 - s_{1,2}^2)\}}.
+    symbols: ["gamma_1", "gamma_2", "gamma_3", "gamma_4", "B_prime_ij", "s_1", "s_2", "a", "k", "rho_prime_1", "c", "epsilon_1", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_009", "PAPER_EQ_010", "PAPER_EQ_016"]
+    description: "Explicit expressions for amplitude ratios gamma_1..gamma_4 in M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_018"
+    original_equation_number: "(18)"
+    source_page: 5
+    category: "displacement_solution"
+    layer: "M1"
+    latex: |
+      u_2(y,z,t) = \left( \gamma_1 D_{11} e^{k s_1 z} + \gamma_2 D_{21} e^{k s_2 z} + \gamma_3 D_{12} e^{-k s_1 z} + \gamma_4 D_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}, \\
+      u_3(y,z,t) = \left( D_{11} e^{k s_1 z} + D_{12} e^{k s_2 z} + D_{21} e^{-k s_1 z} + D_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}.
+    symbols: ["u_2", "u_3", "gamma_1", "gamma_2", "gamma_3", "gamma_4", "D_11", "D_12", "D_21", "D_22", "k", "s_1", "s_2", "c", "y", "z", "t", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_015", "PAPER_EQ_016"]
+    description: "Displacement components in M1 expressed in terms of D_ij."
+    verification_status: "needs_review"
+    source_latex: |
+      u_2(y,z,t) = \left( \gamma_1 D_{11} e^{k s_1 z} + \gamma_2 D_{21} e^{k s_2 z} + \gamma_3 D_{12} e^{-k s_1 z} + \gamma_4 D_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}, \\
+      u_3(y,z,t) = \left( D_{11} e^{k s_1 z} + D_{12} e^{k s_2 z} + D_{21} e^{-k s_1 z} + D_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}.
+    computational_latex: |
+      u_2(y,z,t) = \left( \gamma_1 D_{11} e^{k s_1 z} + \gamma_2 D_{12} e^{k s_2 z} + \gamma_3 D_{21} e^{-k s_1 z} + \gamma_4 D_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}, \\
+      u_3(y,z,t) = \left( D_{11} e^{k s_1 z} + D_{12} e^{k s_2 z} + D_{21} e^{-k s_1 z} + D_{22} e^{-k s_2 z} \right) e^{ik(y-ct)}.
+    correction_reason: "CORR_002: Restores D_12 and D_21 pairing from Eqs. (15) and (16), consistent with Eqs. (43)-(48)."
+    supporting_equations: ["PAPER_EQ_015", "PAPER_EQ_016", "PAPER_EQ_043", "PAPER_EQ_044"]
+    review_status: "correction_justified"
+    notes: "PDF prints gamma_2 D_{21} e^{ks_2 z} + gamma_3 D_{12} e^{-ks_1 z}, swapping D_21 and D_12 relative to Eq. (15)-(16) and Eqs. (43)-(48)."
+
+  - id: "PAPER_EQ_023"
+    original_equation_number: "(23)"
+    source_page: 6
+    category: "displacement_solution"
+    layer: "M2"
+    latex: |
+      v_2(y,z,t) = \left( L_1 e^{kqz} + L_2 e^{-kqz} \right) e^{ik(y-ct)}, \\
+      v_3(y,z,t) = \left( R_1 e^{kqz} + R_2 e^{-kqz} \right) e^{ik(y-ct)}.
+    symbols: ["v_2", "v_3", "L_1", "L_2", "R_1", "R_2", "k", "q", "c", "y", "z", "t", "i_unit"]
+    assumptions: ["ASM_001", "ASM_002"]
+    dependencies: ["PAPER_EQ_021", "PAPER_EQ_022"]
+    description: "Assumed harmonic Rayleigh-type wave trial solution in lower monoclinic substrate M2."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_024"
+    original_equation_number: "(24)"
+    source_page: 6
+    category: "algebraic_system"
+    layer: "M2"
+    latex: |
+      \left[ -C'_{22} + 2 C'_{24} i q + C'_{44} q^2 + \frac{\log b}{k}(C'_{24} i + C'_{44} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\} \right] L_1 \\
+      + \left[ -C'_{24} + (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{34} q + C'_{44} i) \right] R_1 = 0
+    symbols: ["C_prime_ij", "q", "b", "k", "rho_prime_2", "c", "epsilon_2", "L_1", "R_1", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_021", "PAPER_EQ_023"]
+    description: "Coefficient of e^{kqz} from substituting Eq. (23) into M2 y-equation of motion (21)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_025"
+    original_equation_number: "(25)"
+    source_page: 6
+    category: "algebraic_system"
+    layer: "M2"
+    latex: |
+      \left[ -C'_{22} - 2 C'_{24} i q + C'_{44} q^2 + \frac{\log b}{k}(C'_{24} i - C'_{44} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\} \right] L_2 \\
+      + \left[ -C'_{24} - (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{44} i - C'_{34} q) \right] R_2 = 0
+    symbols: ["C_prime_ij", "q", "b", "k", "rho_prime_2", "c", "epsilon_2", "L_2", "R_2", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_021", "PAPER_EQ_023"]
+    description: "Coefficient of e^{-kqz} from substituting Eq. (23) into M2 y-equation of motion (21)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_026"
+    original_equation_number: "(26)"
+    source_page: 6
+    category: "algebraic_system"
+    layer: "M2"
+    latex: |
+      \left[ -C'_{24} + (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{23} i + C'_{34} q) \right] L_1 \\
+      + \left[ -C'_{44} + 2 C'_{34} i q + C'_{33} q^2 + \frac{\log b}{k}(C'_{33} i + C'_{34} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\} \right] R_1 = 0
+    symbols: ["C_prime_ij", "q", "b", "k", "rho_prime_2", "c", "epsilon_2", "L_1", "R_1", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_022", "PAPER_EQ_023"]
+    description: "Coefficient of e^{kqz} from substituting Eq. (23) into M2 z-equation of motion (22)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_027"
+    original_equation_number: "(27)"
+    source_page: 6
+    category: "algebraic_system"
+    layer: "M2"
+    latex: |
+      \left[ -C'_{24} - (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{23} i - C'_{34} q) \right] L_2 \\
+      + \left[ -C'_{44} - 2 C'_{34} i q + C'_{33} q^2 + \frac{\log b}{k}(C'_{33} i - C'_{34} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\} \right] R_2 = 0
+    symbols: ["C_prime_ij", "q", "b", "k", "rho_prime_2", "c", "epsilon_2", "L_2", "R_2", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_022", "PAPER_EQ_023"]
+    description: "Coefficient of e^{-kqz} from substituting Eq. (23) into M2 z-equation of motion (22)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_028"
+    original_equation_number: "(28)"
+    source_page: 7
+    category: "characteristic"
+    layer: "M2"
+    latex: |
+      \frac{L_1}{R_1} \equiv -\frac{-C'_{24} + (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{34} q + C'_{44} i)}{-C'_{22} + 2 C'_{24} i q + C'_{44} q^2 + \frac{\log b}{k}(C'_{24} i + C'_{44} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\}} \\
+      = \frac{-C'_{44} + 2 C'_{34} i q + C'_{33} q^2 + \frac{\log b}{k}(C'_{33} i + C'_{34} q) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q^2)\}}{-\left[ -C'_{24} + (C'_{23} + C'_{44}) i q + C'_{34} q^2 + \frac{\log b}{k}(C'_{23} i + C'_{34} q) \right]}
+    symbols: ["L_1", "R_1", "C_prime_ij", "q", "b", "k", "rho_prime_2", "c", "epsilon_2", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_024", "PAPER_EQ_026"]
+    description: "Amplitude ratio L_1/R_1 in M2 obtained from Eqs. (24) and (26)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_029"
+    original_equation_number: "(29)"
+    source_page: 7
+    category: "characteristic"
+    layer: "M2"
+    latex: "J_1 q^4 + J_2 q^3 + J_3 q^2 + J_4 q + J_5 = 0"
+    symbols: ["J_1", "J_2", "J_3", "J_4", "J_5", "q"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_028"]
+    description: "Quartic characteristic equation for depth parameter q in lower monoclinic substrate M2."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_030"
+    original_equation_number: "(30)"
+    source_page: 7
+    category: "displacement_solution"
+    layer: "M2"
+    latex: |
+      v_2(y,z,t) = \left( L_{11} e^{k q_1 z} + L_{12} e^{k q_2 z} + L_{21} e^{-k q_1 z} + L_{22} e^{-k q_2 z} \right) e^{ik(y-ct)}, \\
+      v_3(y,z,t) = \left( R_{11} e^{k q_1 z} + R_{12} e^{k q_2 z} + R_{21} e^{-k q_1 z} + R_{22} e^{-k q_2 z} \right) e^{ik(y-ct)}.
+    symbols: ["v_2", "v_3", "L_11", "L_12", "L_21", "L_22", "R_11", "R_12", "R_21", "R_22", "k", "q_1", "q_2", "c", "y", "z", "t", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_023", "PAPER_EQ_029"]
+    description: "General displacement solution in M2 using two positive real roots q_1 and q_2 of Eq. (29)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_031"
+    original_equation_number: "(31)"
+    source_page: 7
+    category: "displacement_solution"
+    layer: "M2"
+    latex: "L_{11} = \\eta_1 R_{11},\\; L_{12} = \\eta_2 R_{12},\\; L_{21} = \\eta_3 R_{21},\\; L_{22} = \\eta_4 R_{22}"
+    symbols: ["L_11", "L_12", "L_21", "L_22", "R_11", "R_12", "R_21", "R_22", "eta_1", "eta_2", "eta_3", "eta_4"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_028", "PAPER_EQ_030"]
+    description: "Amplitude coupling relations between L_ij and R_ij in M2."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_032"
+    original_equation_number: "(32)"
+    source_page: 7
+    category: "characteristic"
+    layer: "M2"
+    latex: |
+      \eta_{1,2} = -\frac{-C'_{24} + (C'_{23} + C'_{44}) i q_{1,2} + C'_{34} q_{1,2}^2 + \frac{\log b}{k}(C'_{34} q_{1,2} + C'_{44} i)}{-C'_{22} + 2 C'_{24} i q_{1,2} + C'_{44} q_{1,2}^2 + \frac{\log b}{k}(C'_{24} i + C'_{44} q_{1,2}) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q_{1,2}^2)\}}, \\
+      \eta_{3,4} = -\frac{-C'_{24} - (C'_{23} + C'_{44}) i q_{1,2} + C'_{34} q_{1,2}^2 + \frac{\log b}{k}(-C'_{34} q_{1,2} + C'_{44} i)}{-C'_{22} - 2 C'_{24} i q_{1,2} + C'_{44} q_{1,2}^2 + \frac{\log b}{k}(C'_{24} i - C'_{44} q_{1,2}) + \rho'_2 c^2 \{1 + \epsilon_2^2 k^2 (1 - q_{1,2}^2)\}}.
+    symbols: ["eta_1", "eta_2", "eta_3", "eta_4", "C_prime_ij", "q_1", "q_2", "b", "k", "rho_prime_2", "c", "epsilon_2", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_024", "PAPER_EQ_025", "PAPER_EQ_031"]
+    description: "Explicit expressions for amplitude ratios eta_1..eta_4 in M2."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_033"
+    original_equation_number: "(33)"
+    source_page: 7
+    category: "displacement_solution"
+    layer: "M2"
+    latex: |
+      v_2(y,z,t) = \left( \eta_1 R_{11} e^{k q_1 z} + \eta_2 R_{12} e^{k q_2 z} + \eta_3 R_{21} e^{-k q_1 z} + \eta_4 R_{22} e^{-k q_2 z} \right) e^{ik(y-ct)}, \\
+      v_3(y,z,t) = \left( R_{11} e^{k q_1 z} + R_{12} e^{k q_2 z} + R_{21} e^{-k q_1 z} + R_{22} e^{-k q_2 z} \right) e^{ik(y-ct)}.
+    symbols: ["v_2", "v_3", "eta_1", "eta_2", "eta_3", "eta_4", "R_11", "R_12", "R_21", "R_22", "k", "q_1", "q_2", "c", "y", "z", "t", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_030", "PAPER_EQ_031"]
+    description: "Displacement components in M2 expressed in terms of R_ij."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_036"
+    original_equation_number: "(36)"
+    source_page: 7
+    category: "displacement_solution"
+    layer: "M2"
+    latex: |
+      v_2(y,z,t) = \left( \eta_3 R_{21} e^{-k q_1 z} + \eta_4 R_{22} e^{-k q_2 z} \right) e^{ik(y-ct)}, \\
+      v_3(y,z,t) = \left( R_{21} e^{-k q_1 z} + R_{22} e^{-k q_2 z} \right) e^{ik(y-ct)}.
+    symbols: ["v_2", "v_3", "eta_3", "eta_4", "R_21", "R_22", "k", "q_1", "q_2", "c", "y", "z", "t", "i_unit"]
+    assumptions: ["ASM_010"]
+    dependencies: ["PAPER_EQ_033", "PAPER_EQ_034", "PAPER_EQ_035"]
+    description: "Decaying displacement components in M2 after imposing far-field conditions (34)-(35)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_APP_A_F"
+    original_equation_number: "Appendix A (F1-F5)"
+    source_page: 15
+    category: "auxiliary"
+    layer: "M1"
+    latex: |
+      F_1 = B'_{22} B'_{33} k^2 H^2 - 2 B'_{23} B'_{33} k^2 H^2 - 2 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 + 2 B'_{22} B'_{23} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 - 4 B'_{22} B'_{33} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 + 4 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^4 \epsilon_1^4, \\
+      F_2 = 4 a B'_{22} B'_{33} k H - 4 a B'_{23} B'_{33} k H - 2 a B_{22}^{\prime 2} k H (c/\beta_1)^2 \epsilon_1^2 + 2 a B'_{22} B'_{23} k H (c/\beta_1)^2 \epsilon_1^2 - 4 a B'_{22} B'_{33} k H (c/\beta_1)^2 \epsilon_1^2, \\
+      F_3 = 2 a^2 B'_{22} B'_{33} - 2 a^2 B'_{23} B'_{33} + 4 B'_{22} B'_{23} k^2 H^2 - 4 B_{22}^{\prime 2} B'_{22} k^2 H^2 + 2 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^2 - 2 B'_{22} B_{33}^{\prime 2} k^2 H^2 (c/\beta_1)^2 + 4 B'_{22} B'_{33} k^2 H^2 (c/\beta_1)^2 + 8 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 - 4 B'_{22} B'_{23} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 + 4 B'_{22} B'_{33} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 - 8 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^4 \epsilon_1^4 - 8 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^4 \epsilon_1^4, \\
+      F_4 = 4 a B'_{22} B'_{23} k H - 4 a B'_{22} B'_{33} k H + 2 a B_{22}^{\prime 2} k H (c/\beta_1)^2 - 2 a B'_{22} B'_{23} k H (c/\beta_1)^2 + 4 a B'_{22} B'_{33} k H (c/\beta_1)^2 + 2 a B_{22}^{\prime 2} k H (c/\beta_1)^2 \epsilon_1^2 - 2 a B'_{22} B'_{23} k H (c/\beta_1)^2 \epsilon_1^2 + 4 a B'_{22} B'_{33} k H (c/\beta_1)^2 \epsilon_1^2, \\
+      F_5 = 2 a^2 B'_{22} B'_{23} - 2 a^2 B_{23}^{\prime 2} + 2 B_{22}^{\prime 2} k^2 H^2 - 2 B'_{22} B'_{23} k^2 H^2 - 6 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^2 + 2 B'_{22} B'_{23} k^2 H^2 (c/\beta_1)^2 + 4 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^4 - 6 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 + 2 B'_{22} B'_{23} k^2 H^2 (c/\beta_1)^2 \epsilon_1^2 + 8 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^4 \epsilon_1^4 + 4 B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^4 \epsilon_1^4.
+    symbols: ["F_1", "F_2", "F_3", "F_4", "F_5", "B_prime_ij", "a", "k", "H", "c", "beta_1", "epsilon_1"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_013", "PAPER_EQ_014"]
+    description: "Appendix A coefficients F_1..F_5 of the M1 quartic characteristic equation (14)."
+    verification_status: "needs_review"
+    notes: "Phase 2.2 SymPy derivation from Eqs. (9) & (11) shows F_1..F_5 in Appendix A omit powers of k on eps_1-terms and H on a-terms, and F_1/F_3 contain coefficient mismatches. Flagged for domain-expert sign-off (CORR_009)."
+
+  - id: "PAPER_EQ_APP_A_J"
+    original_equation_number: "Appendix A (J1-J5)"
+    source_page: 15
+    category: "auxiliary"
+    layer: "M2"
+    latex: |
+      J_1 = C_{34}^{\prime 2} k^2 H^2 \rho_1^{\prime 2} - C'_{33} C'_{44} k^2 H^2 \rho_1^{\prime 2} + B'_{22} C'_{33} k^2 H^2 (c/\beta_1)^2 \epsilon_2^2 \rho'_1 \rho'_2 + B'_{22} C'_{44} k^2 H^2 (c/\beta_1)^2 \epsilon_2^2 \rho'_1 \rho'_2 - B_{22}^{\prime 2} k^2 H^2 (c/\beta_1)^4 \epsilon_2^4 \rho_2^{\prime 2}, \\
+      J_2 = \dots \text{(see PDF p. 15)}, \\
+      J_3 = -C_{23}^{\prime 2} k^2 H^2 \rho_1^{\prime 2} + C22 C'_{33} k^2 H^2 \rho_1^{\prime 2} + \dots \text{(see PDF pp. 15-16)}, \\
+      J_4 = \dots \text{(see PDF p. 16)}, \\
+      J_5 = \dots + q^4(\dots) + \dots \text{(see PDF p. 16)}.
+    symbols: ["J_1", "J_2", "J_3", "J_4", "J_5", "C_prime_ij", "B_prime_ij", "b", "k", "H", "c", "beta_1", "epsilon_2", "rho_prime_1", "rho_prime_2", "i_unit"]
+    assumptions: []
+    dependencies: ["PAPER_EQ_028", "PAPER_EQ_029"]
+    description: "Appendix A coefficients J_1..J_5 of the M2 quartic characteristic equation (29)."
+    verification_status: "needs_review"
+    notes: "J_3 contains unformatted 'C22' and J_5 contains an extraneous '+ q^4(...)' parenthetical block in the published PDF (pp. 15-16). Must be re-derived symbolically from Eq. (28) and reviewed before Phase 4."

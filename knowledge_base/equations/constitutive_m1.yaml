@@ -1,0 +1,32 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_003"
+    original_equation_number: "(3)"
+    source_page: 4
+    category: "constitutive"
+    layer: "M1"
+    latex: |
+      (1 - \epsilon_1^2 \nabla^2)\tau_{11} = B_{11}e_{11} + B_{12}e_{22} + B_{13}e_{33}, \\
+      (1 - \epsilon_1^2 \nabla^2)\tau_{22} = B_{12}e_{11} + B_{22}e_{22} + B_{23}e_{33}, \\
+      (1 - \epsilon_1^2 \nabla^2)\tau_{33} = B_{13}e_{11} + B_{23}e_{22} + B_{33}e_{33}, \\
+      (1 - \epsilon_1^2 \nabla^2)\tau_{23} = (B_{22} - B_{23})e_{23}, \\
+      (1 - \epsilon_1^2 \nabla^2)\tau_{13} = 2 B_{66} e_{13}, \\
+      (1 - \epsilon_1^2 \nabla^2)\tau_{12} = 2 B_{66} e_{12}.
+    symbols: ["epsilon_1", "nabla_sq", "tau_ij", "B_ij", "e_ij"]
+    assumptions: ["ASM_004", "ASM_005"]
+    dependencies: ["PAPER_EQ_004"]
+    description: "Nonlocal stress-strain constitutive relations for the upper transversely isotropic stratum M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_005"
+    original_equation_number: "(5)"
+    source_page: 4
+    category: "functional_grading"
+    layer: "M1"
+    latex: "B_{ij} = B'_{ij} e^{az}, \\quad \\rho_1 = \\rho'_1 e^{az}"
+    symbols: ["B_ij", "B_prime_ij", "rho_1", "rho_prime_1", "a", "z"]
+    assumptions: ["ASM_006"]
+    dependencies: []
+    description: "Exponential functional grading laws for elastic coefficients and density in upper stratum M1."
+    verification_status: "verified"

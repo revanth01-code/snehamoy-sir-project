@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SymbolRegistry",
+  "type": "object",
+  "required": ["schema_version", "paper_id", "symbols"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "paper_id": { "type": "string" },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "canonical_symbol",
+          "latex",
+          "description",
+          "physical_meaning",
+          "mathematical_type",
+          "unit",
+          "layer",
+          "role",
+          "equations"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "canonical_symbol": { "type": "string", "minLength": 1 },
+          "latex": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "physical_meaning": { "type": "string" },
+          "mathematical_type": { "type": "string" },
+          "unit": { "type": "string" },
+          "layer": { "type": "string" },
+          "role": {
+            "type": "string",
+            "enum": ["input", "derived", "fixed_model_quantity", "coordinate", "unknown_amplitude", "root", "output"]
+          },
+          "equations": { "type": "array", "items": { "type": "string" } },
+          "component_patterns": { "type": "array", "items": { "type": "string" } },
+          "restrictions": { "type": "string" }
+        }
+      }
+    }
+  }
+}

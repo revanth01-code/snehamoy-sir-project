@@ -1,0 +1,32 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_019"
+    original_equation_number: "(19)"
+    source_page: 5
+    category: "constitutive"
+    layer: "M2"
+    latex: |
+      (1 - \epsilon_2^2 \nabla^2)\sigma_{11} = C_{11}e_{11} + C_{12}e_{22} + C_{23}e_{33} + C_{14}e_{23}, \\
+      (1 - \epsilon_2^2 \nabla^2)\sigma_{22} = C_{12}e_{11} + C_{22}e_{22} + C_{23}e_{33} + C_{24}e_{23}, \\
+      (1 - \epsilon_2^2 \nabla^2)\sigma_{33} = C_{23}e_{11} + C_{23}e_{22} + C_{33}e_{33} + C_{34}e_{23}, \\
+      (1 - \epsilon_2^2 \nabla^2)\sigma_{23} = C_{14}e_{11} + C_{24}e_{22} + C_{34}e_{33} + C_{44}e_{23}, \\
+      (1 - \epsilon_2^2 \nabla^2)\sigma_{13} = 2 B_{55} e_{13} + 2 B_{46} e_{12}, \\
+      (1 - \epsilon_2^2 \nabla^2)\sigma_{12} = 2 B_{56} e_{13} + 2 B_{66} e_{12}.
+    symbols: ["epsilon_2", "nabla_sq", "sigma_ij", "C_ij", "e_ij", "B_ij"]
+    assumptions: ["ASM_004", "ASM_007"]
+    dependencies: ["PAPER_EQ_004"]
+    description: "Nonlocal stress-strain constitutive relations for the lower monoclinic half-space M2 (preserved verbatim including B_55, B_46, B_56, B_66 notation in last two lines)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_020"
+    original_equation_number: "(20)"
+    source_page: 6
+    category: "functional_grading"
+    layer: "M2"
+    latex: "C_{ij} = C'_{ij} b^z, \\quad \\rho_2 = \\rho'_2 b^z"
+    symbols: ["C_ij", "C_prime_ij", "rho_2", "rho_prime_2", "b", "z"]
+    assumptions: ["ASM_008"]
+    dependencies: []
+    description: "Functional grading laws (base-b exponential) for elastic coefficients and density in lower monoclinic substrate M2."
+    verification_status: "verified"

@@ -1,0 +1,26 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_001"
+    original_equation_number: "(1)"
+    source_page: 3
+    category: "kinematics"
+    layer: "layered_system"
+    latex: "u = 0,\\; v = v(y,z,t),\\; w = w(y,z,t),\\; \\frac{\\partial(\\cdot)}{\\partial x} \\equiv 0"
+    symbols: ["u", "v", "w", "x", "y", "z", "t"]
+    assumptions: ["ASM_001", "ASM_002"]
+    dependencies: []
+    description: "Rayleigh-type surface wave kinematics: propagation along y-direction with zero x-displacement and invariance along x."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_004"
+    original_equation_number: "(4)"
+    source_page: 4
+    category: "kinematics"
+    layer: "layered_system"
+    latex: "e_{ij} = \\frac{\\partial u_i}{\\partial x_j} + \\frac{\\partial u_j}{\\partial x_i}"
+    symbols: ["e_ij", "u_i", "x_i"]
+    assumptions: ["ASM_003"]
+    dependencies: []
+    description: "Strain-displacement relation using engineering shear strain convention (no 1/2 factor)."
+    verification_status: "verified"

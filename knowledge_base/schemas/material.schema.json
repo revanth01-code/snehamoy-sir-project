@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MaterialRegistry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "paper_id",
+    "layer_id",
+    "material_model",
+    "elastic_coefficients",
+    "density",
+    "functional_grading",
+    "nonlocal_parameters",
+    "constitutive_equations",
+    "assumptions",
+    "equation_references"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "paper_id": { "type": "string" },
+    "layer_id": { "type": "string", "enum": ["M1", "M2"] },
+    "material_model": { "type": "string" },
+    "elastic_coefficients": { "type": "array", "items": { "type": "string" } },
+    "density": { "type": "object" },
+    "functional_grading": { "type": "object" },
+    "nonlocal_parameters": { "type": "array", "items": { "type": "string" } },
+    "constitutive_equations": { "type": "array", "items": { "type": "string" } },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "equation_references": { "type": "array", "items": { "type": "string" } }
+  }
+}

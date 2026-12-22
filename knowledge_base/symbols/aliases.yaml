@@ -1,0 +1,27 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+aliases:
+  - canonical_id: "u_2"
+    aliases: ["v"]
+    context: "Section 2 Eq. (1) uses (u, v, w) for (x, y, z) displacements; Section 2.1 Eq. (2) onward uses (u_1, u_2, u_3) for M1."
+    source_page: 3
+  - canonical_id: "u_3"
+    aliases: ["w"]
+    context: "Section 2 Eq. (1) uses w for z-displacement; Section 2.1 Eq. (2) onward uses u_3 for M1."
+    source_page: 3
+  - canonical_id: "v_2"
+    aliases: ["v"]
+    context: "Section 2.2 (p. 6) defines (v_1, v_2, v_3) as displacement components along (x, y, z) in M2."
+    source_page: 6
+  - canonical_id: "v_3"
+    aliases: ["w"]
+    context: "Section 2.2 (p. 6) defines v_3 as z-displacement in M2."
+    source_page: 6
+  - canonical_id: "b"
+    aliases: ["log b"]
+    context: "Grading in M2 is written as b^z in Eq. (20), while log(b) appears in governing equations (21)-(22) and dimensionless (log b)H in Section 4."
+    source_page: 6
+  - canonical_id: "k"
+    aliases: ["k_r", "delta"]
+    context: "Section 4 (pp. 9-14) uses k_r H as dimensionless real wavenumber and delta as attenuation coefficient when wavenumber is complex."
+    source_page: 9

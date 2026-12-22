@@ -1,0 +1,76 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_049"
+    original_equation_number: "(49)"
+    source_page: 8
+    category: "dispersion"
+    layer: "layered_system"
+    latex: "|\\Delta_{ij}|_{6\\times 6} = 0"
+    symbols: ["Delta_ij"]
+    assumptions: ["ASM_001", "ASM_002", "ASM_004", "ASM_005", "ASM_006", "ASM_007", "ASM_008", "ASM_010", "ASM_011", "ASM_012"]
+    dependencies: ["PAPER_EQ_043", "PAPER_EQ_044", "PAPER_EQ_045", "PAPER_EQ_046", "PAPER_EQ_047", "PAPER_EQ_048"]
+    description: "General closed-form dispersion relation for Rayleigh-type waves in a nonlocal functionally graded layered structure (entries in Appendix A / dispersion_matrix.yaml)."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_050"
+    original_equation_number: "(50)"
+    source_page: 8
+    category: "special_case"
+    layer: "limiting_case"
+    latex: "|\\Delta'_{ij}|_{6\\times 6} = 0"
+    symbols: ["Delta_prime_ij", "epsilon_1", "epsilon_2"]
+    assumptions: ["ASM_013"]
+    dependencies: ["PAPER_EQ_049"]
+    description: "Subcase I: Local elasticity dispersion relation (epsilon_1 = epsilon_2 = 0); entries defined in Appendix B."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_051"
+    original_equation_number: "(51)"
+    source_page: 8
+    category: "special_case"
+    layer: "limiting_case"
+    latex: "|\\Delta''_{ij}|_{6\\times 6} = 0"
+    symbols: ["Delta_dprime_ij", "a", "b"]
+    assumptions: ["ASM_014"]
+    dependencies: ["PAPER_EQ_049"]
+    description: "Subcase II: Gradient-free nonlocal layered structure dispersion relation (a = 0 and log b = 0); entries defined in Appendix C."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_052"
+    original_equation_number: "(52)"
+    source_page: 9
+    category: "special_case"
+    layer: "limiting_case"
+    latex: "|\\Delta'''_{ij}|_{6\\times 6} = 0"
+    symbols: ["Delta_tprime_ij", "a", "b", "epsilon_1", "epsilon_2"]
+    assumptions: ["ASM_015"]
+    dependencies: ["PAPER_EQ_049"]
+    description: "Subcase III: Local gradient-free layered structure dispersion relation (a = 0, log b = 0, epsilon_1 = epsilon_2 = 0); entries defined in Appendix D."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_053"
+    original_equation_number: "(53)"
+    source_page: 9
+    category: "validation"
+    layer: "limiting_case"
+    latex: "\\begin{vmatrix} \\widetilde{\\Delta}_{35} & \\widetilde{\\Delta}_{36} \\\\ \\widetilde{\\Delta}_{45} & \\widetilde{\\Delta}_{46} \\end{vmatrix} = 0"
+    symbols: ["Delta_tilde_35", "Delta_tilde_36", "Delta_tilde_45", "Delta_tilde_46", "H", "C_ij", "a", "b", "epsilon_1", "epsilon_2", "q_1", "q_2", "eta_3", "eta_4", "i_unit"]
+    assumptions: ["ASM_016"]
+    dependencies: ["PAPER_EQ_049"]
+    description: "Classical isotropic elastic semi-infinite medium reduction (H = 0, C_24 = C_34 = 0, a = 0 = log b, epsilon_1 = 0 = epsilon_2)."
+    verification_status: "needs_review"
+    notes: "Text below Eq. (53) defines Delta_tilde_45 twice instead of Delta_tilde_46 = C_33 q_2 - C_23 i."
+
+  - id: "PAPER_EQ_054"
+    original_equation_number: "(54)"
+    source_page: 9
+    category: "validation"
+    layer: "limiting_case"
+    latex: "\\left(2 - \\frac{c^2}{c_\\alpha^2}\\right)^2 = 4 \\sqrt{\\left(1 - \\frac{c^2}{c_\\beta^2}\\right)} \\sqrt{\\left(1 - \\frac{c^2}{c_\\alpha^2}\\right)}"
+    symbols: ["c", "c_alpha", "c_beta", "C_ij", "rho_2"]
+    assumptions: ["ASM_016"]
+    dependencies: ["PAPER_EQ_053"]
+    description: "Classical Rayleigh wave velocity equation in an isotropic elastic half-space (with c_alpha = sqrt(C_22/rho_2), c_beta = sqrt(C_23/rho_2))."
+    verification_status: "needs_review"
+    notes: "PDF prints c_alpha^2 on the LHS instead of c_beta^2, and defines c_beta = sqrt(C_23/rho_2)."

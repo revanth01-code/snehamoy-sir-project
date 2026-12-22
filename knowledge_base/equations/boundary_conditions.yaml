@@ -1,0 +1,56 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+equations:
+  - id: "PAPER_EQ_034"
+    original_equation_number: "(34)"
+    source_page: 7
+    category: "boundary"
+    layer: "M2"
+    latex: "\\lim_{z \\to \\infty} v_2 = 0"
+    symbols: ["v_2", "z"]
+    assumptions: ["ASM_010"]
+    dependencies: ["PAPER_EQ_033"]
+    description: "Far-field decay condition at infinite depth for y-displacement in lower substrate M2."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_035"
+    original_equation_number: "(35)"
+    source_page: 7
+    category: "boundary"
+    layer: "M2"
+    latex: "\\lim_{z \\to \\infty} v_3 = 0"
+    symbols: ["v_3", "z"]
+    assumptions: ["ASM_010"]
+    dependencies: ["PAPER_EQ_033"]
+    description: "Far-field decay condition at infinite depth for z-displacement in lower substrate M2."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_037"
+    original_equation_number: "(37)"
+    source_page: 7
+    category: "boundary"
+    layer: "M1"
+    latex: "(1 - \\epsilon_1^2 \\nabla^2)\\tau_{23} = 0, \\quad \\text{at } z = -H"
+    symbols: ["epsilon_1", "nabla_sq", "tau_ij", "z", "H"]
+    assumptions: ["ASM_011"]
+    dependencies: ["PAPER_EQ_003"]
+    description: "Traction-free shear stress boundary condition at the upper free surface z = -H of M1."
+    verification_status: "verified"
+
+  - id: "PAPER_EQ_038"
+    original_equation_number: "(38)"
+    source_page: 7
+    category: "boundary"
+    layer: "M1"
+    latex: "(1 - \\epsilon_2^2 \\nabla^2)\\tau_{33} = 0, \\quad \\text{at } z = -H"
+    symbols: ["epsilon_2", "nabla_sq", "tau_ij", "z", "H"]
+    assumptions: ["ASM_011"]
+    dependencies: ["PAPER_EQ_003"]
+    description: "Traction-free normal stress boundary condition at the upper free surface z = -H of M1."
+    verification_status: "needs_review"
+    source_latex: "(1 - \\epsilon_2^2 \\nabla^2)\\tau_{33} = 0, \\quad \\text{at } z = -H"
+    computational_latex: "(1 - \\epsilon_1^2 \\nabla^2)\\tau_{33} = 0, \\quad \\text{at } z = -H"
+    correction_reason: "CORR_003: Upper free surface z = -H belongs to stratum M1 whose nonlocal parameter is epsilon_1 (Eqs. 3, 37)."
+    supporting_equations: ["PAPER_EQ_003", "PAPER_EQ_037"]
+    review_status: "correction_justified"
+    notes: "PDF prints epsilon_2^2 instead of epsilon_1^2 at the upper surface z = -H of M1."

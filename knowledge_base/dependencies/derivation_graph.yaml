@@ -1,0 +1,172 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+description: "Directed derivation dependency graph from foundational kinematics/constitutive laws to dispersion relation and special cases."
+nodes:
+  - id: "PAPER_EQ_001"
+    stage: "kinematics"
+    depends_on: []
+  - id: "PAPER_EQ_002"
+    stage: "governing"
+    depends_on: []
+  - id: "PAPER_EQ_004"
+    stage: "kinematics"
+    depends_on: []
+  - id: "PAPER_EQ_003"
+    stage: "constitutive_m1"
+    depends_on: ["PAPER_EQ_004"]
+  - id: "PAPER_EQ_005"
+    stage: "functional_grading_m1"
+    depends_on: []
+  - id: "PAPER_EQ_006"
+    stage: "governing_m1"
+    depends_on: ["PAPER_EQ_001", "PAPER_EQ_002", "PAPER_EQ_003", "PAPER_EQ_004", "PAPER_EQ_005"]
+  - id: "PAPER_EQ_007"
+    stage: "governing_m1"
+    depends_on: ["PAPER_EQ_001", "PAPER_EQ_002", "PAPER_EQ_003", "PAPER_EQ_004", "PAPER_EQ_005"]
+  - id: "PAPER_EQ_008"
+    stage: "displacement_solution_m1"
+    depends_on: ["PAPER_EQ_006", "PAPER_EQ_007"]
+  - id: "PAPER_EQ_009"
+    stage: "algebraic_m1"
+    depends_on: ["PAPER_EQ_006", "PAPER_EQ_008"]
+  - id: "PAPER_EQ_010"
+    stage: "algebraic_m1"
+    depends_on: ["PAPER_EQ_006", "PAPER_EQ_008"]
+  - id: "PAPER_EQ_011"
+    stage: "algebraic_m1"
+    depends_on: ["PAPER_EQ_007", "PAPER_EQ_008"]
+  - id: "PAPER_EQ_012"
+    stage: "algebraic_m1"
+    depends_on: ["PAPER_EQ_007", "PAPER_EQ_008"]
+  - id: "PAPER_EQ_013"
+    stage: "characteristic_m1"
+    depends_on: ["PAPER_EQ_009", "PAPER_EQ_011"]
+  - id: "PAPER_EQ_014"
+    stage: "characteristic_m1"
+    depends_on: ["PAPER_EQ_013"]
+  - id: "PAPER_EQ_APP_A_F"
+    stage: "characteristic_m1"
+    depends_on: ["PAPER_EQ_013", "PAPER_EQ_014"]
+  - id: "PAPER_EQ_015"
+    stage: "displacement_solution_m1"
+    depends_on: ["PAPER_EQ_008", "PAPER_EQ_014"]
+  - id: "PAPER_EQ_016"
+    stage: "displacement_solution_m1"
+    depends_on: ["PAPER_EQ_013", "PAPER_EQ_015"]
+  - id: "PAPER_EQ_017"
+    stage: "characteristic_m1"
+    depends_on: ["PAPER_EQ_009", "PAPER_EQ_010", "PAPER_EQ_016"]
+  - id: "PAPER_EQ_018"
+    stage: "displacement_solution_m1"
+    depends_on: ["PAPER_EQ_015", "PAPER_EQ_016"]
+  - id: "PAPER_EQ_019"
+    stage: "constitutive_m2"
+    depends_on: ["PAPER_EQ_004"]
+  - id: "PAPER_EQ_020"
+    stage: "functional_grading_m2"
+    depends_on: []
+  - id: "PAPER_EQ_021"
+    stage: "governing_m2"
+    depends_on: ["PAPER_EQ_001", "PAPER_EQ_004", "PAPER_EQ_019", "PAPER_EQ_020"]
+  - id: "PAPER_EQ_022"
+    stage: "governing_m2"
+    depends_on: ["PAPER_EQ_001", "PAPER_EQ_004", "PAPER_EQ_019", "PAPER_EQ_020"]
+  - id: "PAPER_EQ_023"
+    stage: "displacement_solution_m2"
+    depends_on: ["PAPER_EQ_021", "PAPER_EQ_022"]
+  - id: "PAPER_EQ_024"
+    stage: "algebraic_m2"
+    depends_on: ["PAPER_EQ_021", "PAPER_EQ_023"]
+  - id: "PAPER_EQ_025"
+    stage: "algebraic_m2"
+    depends_on: ["PAPER_EQ_021", "PAPER_EQ_023"]
+  - id: "PAPER_EQ_026"
+    stage: "algebraic_m2"
+    depends_on: ["PAPER_EQ_022", "PAPER_EQ_023"]
+  - id: "PAPER_EQ_027"
+    stage: "algebraic_m2"
+    depends_on: ["PAPER_EQ_022", "PAPER_EQ_023"]
+  - id: "PAPER_EQ_028"
+    stage: "characteristic_m2"
+    depends_on: ["PAPER_EQ_024", "PAPER_EQ_026"]
+  - id: "PAPER_EQ_029"
+    stage: "characteristic_m2"
+    depends_on: ["PAPER_EQ_028"]
+  - id: "PAPER_EQ_APP_A_J"
+    stage: "characteristic_m2"
+    depends_on: ["PAPER_EQ_028", "PAPER_EQ_029"]
+  - id: "PAPER_EQ_030"
+    stage: "displacement_solution_m2"
+    depends_on: ["PAPER_EQ_023", "PAPER_EQ_029"]
+  - id: "PAPER_EQ_031"
+    stage: "displacement_solution_m2"
+    depends_on: ["PAPER_EQ_028", "PAPER_EQ_030"]
+  - id: "PAPER_EQ_032"
+    stage: "characteristic_m2"
+    depends_on: ["PAPER_EQ_024", "PAPER_EQ_025", "PAPER_EQ_031"]
+  - id: "PAPER_EQ_033"
+    stage: "displacement_solution_m2"
+    depends_on: ["PAPER_EQ_030", "PAPER_EQ_031"]
+  - id: "PAPER_EQ_034"
+    stage: "boundary_conditions"
+    depends_on: ["PAPER_EQ_033"]
+  - id: "PAPER_EQ_035"
+    stage: "boundary_conditions"
+    depends_on: ["PAPER_EQ_033"]
+  - id: "PAPER_EQ_036"
+    stage: "displacement_solution_m2"
+    depends_on: ["PAPER_EQ_033", "PAPER_EQ_034", "PAPER_EQ_035"]
+  - id: "PAPER_EQ_037"
+    stage: "boundary_conditions"
+    depends_on: ["PAPER_EQ_003"]
+  - id: "PAPER_EQ_038"
+    stage: "boundary_conditions"
+    depends_on: ["PAPER_EQ_003"]
+  - id: "PAPER_EQ_039"
+    stage: "interface_conditions"
+    depends_on: ["PAPER_EQ_018", "PAPER_EQ_036"]
+  - id: "PAPER_EQ_040"
+    stage: "interface_conditions"
+    depends_on: ["PAPER_EQ_018", "PAPER_EQ_036"]
+  - id: "PAPER_EQ_041"
+    stage: "interface_conditions"
+    depends_on: ["PAPER_EQ_003", "PAPER_EQ_019"]
+  - id: "PAPER_EQ_042"
+    stage: "interface_conditions"
+    depends_on: ["PAPER_EQ_003", "PAPER_EQ_019"]
+  - id: "PAPER_EQ_043"
+    stage: "algebraic_system"
+    depends_on: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_037"]
+  - id: "PAPER_EQ_044"
+    stage: "algebraic_system"
+    depends_on: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_038"]
+  - id: "PAPER_EQ_045"
+    stage: "algebraic_system"
+    depends_on: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_019", "PAPER_EQ_036", "PAPER_EQ_041"]
+  - id: "PAPER_EQ_046"
+    stage: "algebraic_system"
+    depends_on: ["PAPER_EQ_003", "PAPER_EQ_018", "PAPER_EQ_019", "PAPER_EQ_036", "PAPER_EQ_042"]
+  - id: "PAPER_EQ_047"
+    stage: "algebraic_system"
+    depends_on: ["PAPER_EQ_018", "PAPER_EQ_036", "PAPER_EQ_039"]
+  - id: "PAPER_EQ_048"
+    stage: "algebraic_system"
+    depends_on: ["PAPER_EQ_018", "PAPER_EQ_036", "PAPER_EQ_040"]
+  - id: "PAPER_EQ_049"
+    stage: "dispersion"
+    depends_on: ["PAPER_EQ_043", "PAPER_EQ_044", "PAPER_EQ_045", "PAPER_EQ_046", "PAPER_EQ_047", "PAPER_EQ_048"]
+  - id: "PAPER_EQ_050"
+    stage: "special_cases"
+    depends_on: ["PAPER_EQ_049"]
+  - id: "PAPER_EQ_051"
+    stage: "special_cases"
+    depends_on: ["PAPER_EQ_049"]
+  - id: "PAPER_EQ_052"
+    stage: "special_cases"
+    depends_on: ["PAPER_EQ_049"]
+  - id: "PAPER_EQ_053"
+    stage: "validation"
+    depends_on: ["PAPER_EQ_049"]
+  - id: "PAPER_EQ_054"
+    stage: "validation"
+    depends_on: ["PAPER_EQ_053"]

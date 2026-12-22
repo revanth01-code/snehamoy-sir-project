@@ -1,0 +1,72 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+title: "Nonlocal analysis of Rayleigh-type wave propagating in a gradient layered structure"
+authors:
+  - "Nirakara Pradhan"
+  - "Shalini Saha"
+  - "Sapan Kumar Samal"
+  - "Snehamoy Pramanik"
+publication_year: 2023
+journal: "The European Physical Journal Plus"
+volume: "138"
+article_number: "410"
+doi: "10.1140/epjp/s13360-023-04012-2"
+published_online: "2023-05-15"
+source_pdf: "research/source/Nonlocal analysis of Rayleigh-type wave propagating in a gradient layered structure.pdf"
+total_pages: 19
+extraction_status: "completed_pending_human_review"
+
+physical_problem: >
+  Propagation and attenuation of Rayleigh-type surface waves in a layered
+  structure composed of a finite nonlocal functionally graded transversely
+  isotropic upper stratum perfectly bonded to a nonlocal functionally graded
+  monoclinic lower semi-infinite substrate.
+
+model_configuration:
+  geometry: "Finite upper layer M1 (-H <= z <= 0) perfectly bonded at z = 0 to semi-infinite lower substrate M2 (z >= 0); propagation along +y; +z directed downward."
+  number_of_layers: 2
+  layers:
+    - id: "M1"
+      name: "Upper stratum"
+      thickness: "H (finite)"
+      material_description: "Nonlocal, exponentially functionally graded, transversely isotropic elastic stratum"
+    - id: "M2"
+      name: "Lower substrate"
+      thickness: "Semi-infinite (z >= 0)"
+      material_description: "Nonlocal, functionally graded (b^z), monoclinic elastic half-space"
+
+main_mathematical_objective: >
+  Derive a closed-form dispersion relation as a 6x6 determinant condition
+  |Delta_ij|_{6x6} = 0 for Rayleigh-type wave propagation, analyze phase
+  velocity and attenuation coefficient (using complex wavenumber) with respect
+  to wavenumber, nonlocal parameters, and gradient parameters, and validate
+  special cases against the classical isotropic Rayleigh wave equation.
+
+scope_rules:
+  supported_upper_media:
+    - "transversely_isotropic"
+    - "m1"
+    - "special_case"
+  supported_lower_media:
+    - "monoclinic"
+    - "m2"
+    - "special_case"
+  supported_locality:
+    - "nonlocal"
+    - "local"
+  supported_grading:
+    - "graded"
+    - "gradient_free"
+    - "ungraded"
+  out_of_scope_keywords:
+    - "love wave"
+    - "sh wave"
+    - "piezoelectric"
+    - "thermoelastic"
+    - "magnetoelastic"
+    - "viscoelastic"
+    - "fluid"
+    - "navier-stokes"
+    - "schrodinger"
+    - "heat equation"
+    - "maxwell"

@@ -1,0 +1,15 @@
+=== M1 ===
+diff_eq6_spatial: 0
+diff_eq7_spatial: 0
+diff_eq9: (0, 0)
+diff_eq11: (0, 0)
+=== M2 ===
+diff_eq21_spatial: 0
+diff_eq22_spatial: 0
+=== CLASSICAL LIMIT ===
+d35: -2*I
+d36: I*(-q2**2 - 1)
+d45: mu*(q2**2 + 1)/q1
+d46: 2*mu*q2
+det2: I*mu*(-4*q1*q2 + (q2**2 + 1)**2)/q1
+rayleigh_diff: 0
