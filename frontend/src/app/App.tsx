@@ -5,13 +5,14 @@ import { ChatMessageItem } from "../components/chat/ChatMessageItem";
 import { EquationPickerModal } from "../components/chat/EquationPickerModal";
 import { SettingsModal } from "../components/chat/SettingsModal";
 import { WelcomeScreen } from "../components/chat/WelcomeScreen";
-import { buildDevOcrFixture, DEV_DERIVATION_FIXTURE } from "../fixtures/devFixtures";
+import { DEV_DERIVATION_FIXTURE } from "../fixtures/devFixtures";
 import { apiClient, ApiClientError } from "../services/apiClient";
-import { runChatTurn } from "../services/chatService";
+import { clearServerConversation, runChatTurn } from "../services/chatService";
 import type {
   EquationRecord,
   HealthResponse,
   MissingInputInfo,
+  ParameterInputPayload,
   SymbolRecord,
 } from "../types/api";
 import type { ChatEquationItem, ChatMessage, Conversation } from "../types/chat";
@@ -21,16 +22,12 @@ function createEmptyConversation(): Conversation {
   const now = new Date().toISOString();
   return {
     id: `conv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    serverConversationId: null,
     title: "New conversation",
     createdAt: now,
     updatedAt: now,
     messages: [],
-    context: {
-      confirmedEquations: [],
-      parameters: {},
-      assumptions: [],
-      activeTargetEquationId: null,
-    },
+    serverContext: null,
   };
 }
 
@@ -116,6 +113,10 @@ export function App() {
   };
 
   const handleDeleteConversation = (id: string) => {
+    const target = conversations.find((c) => c.id === id);
+    if (target?.serverConversationId) {
+      void clearServerConversation(target.serverConversationId);
+    }
     setConversations((prev) => {
       const remaining = prev.filter((c) => c.id !== id);
       if (remaining.length === 0) {
@@ -130,30 +131,43 @@ export function App() {
     });
   };
 
-  const sendMessage = async (
-    overrideText?: string,
-    overrideTargetId?: string | null,
-    overrideEquations?: ChatEquationItem[],
-    overrideContext?: Conversation["context"],
-  ) => {
-    const textToSend = (overrideText ?? draftText).trim();
-    const eqsToSend = overrideEquations ?? draftEquations;
+  const sendMessage = async (opts?: {
+    overrideText?: string;
+    overrideTargetId?: string | null;
+    overrideEquations?: ChatEquationItem[];
+    parameters?: Record<string, ParameterInputPayload>;
+    assumptions?: string[];
+    confirmExtractionIds?: string[];
+    rejectExtractionIds?: string[];
+  }) => {
+    const textToSend = (opts?.overrideText ?? draftText).trim();
+    const eqsToSend = opts?.overrideEquations ?? draftEquations;
     const uploadedItems = draftAttachments
       .filter((a) => a.status === "uploaded" && a.serverItem)
       .map((a) => a.serverItem!);
-    const targetId = overrideTargetId !== undefined ? overrideTargetId : draftTargetId;
+    const targetId =
+      opts?.overrideTargetId !== undefined ? opts.overrideTargetId : draftTargetId;
+
+    const hasActions =
+      Boolean(opts?.parameters && Object.keys(opts.parameters).length > 0) ||
+      Boolean(opts?.assumptions && opts.assumptions.length > 0) ||
+      Boolean(opts?.confirmExtractionIds && opts.confirmExtractionIds.length > 0) ||
+      Boolean(opts?.rejectExtractionIds && opts.rejectExtractionIds.length > 0);
 
     if (
       !textToSend &&
       eqsToSend.length === 0 &&
       uploadedItems.length === 0 &&
-      !targetId
+      !targetId &&
+      !hasActions
     ) {
       return;
     }
 
     const convId = activeConversation.id;
+    const serverConvId = activeConversation.serverConversationId;
     const now = new Date().toISOString();
+
     const userMsg: ChatMessage = {
       id: `msg_u_${Date.now()}`,
       role: "user",
@@ -205,10 +219,10 @@ export function App() {
       ),
     );
 
-    if (overrideText === undefined) setDraftText("");
-    if (overrideEquations === undefined) setDraftEquations([]);
+    if (opts?.overrideText === undefined) setDraftText("");
+    if (opts?.overrideEquations === undefined) setDraftEquations([]);
     setDraftAttachments([]);
-    if (overrideTargetId === undefined) setDraftTargetId(null);
+    if (opts?.overrideTargetId === undefined) setDraftTargetId(null);
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -216,13 +230,16 @@ export function App() {
     setIsSending(true);
 
     try {
-      const turn = await runChatTurn({
+      const chatResp = await runChatTurn({
+        serverConversationId: serverConvId,
         userText: textToSend,
         userEquations: eqsToSend,
         uploadedAttachments: uploadedItems,
         targetEquationId: targetId,
-        context: overrideContext ?? activeConversation.context,
-        allEquations: equations,
+        parameters: opts?.parameters,
+        assumptions: opts?.assumptions,
+        confirmExtractionIds: opts?.confirmExtractionIds,
+        rejectExtractionIds: opts?.rejectExtractionIds,
         signal: controller.signal,
       });
 
@@ -231,17 +248,16 @@ export function App() {
           c.id === convId
             ? {
                 ...c,
+                serverConversationId: chatResp.conversation_id,
+                serverContext: chatResp.context,
                 updatedAt: new Date().toISOString(),
-                context: turn.updatedContext,
                 messages: c.messages.map((m) =>
                   m.id === loadingAssistantId
                     ? {
                         ...m,
                         isLoading: false,
-                        text: turn.assistantText,
-                        analysis: turn.analysis,
-                        targetStatus: turn.targetStatus,
-                        extractionResults: turn.extractionResults,
+                        text: chatResp.assistant_message,
+                        chatResponse: chatResp,
                       }
                     : m,
                 ),
@@ -281,45 +297,31 @@ export function App() {
     }
   };
 
-  const handleConfirmExtractedEquations = (
-    confirmed: Array<{ latex: string; sourceLabel: string }>,
-  ) => {
-    const newEqs: ChatEquationItem[] = confirmed.map((c, idx) => ({
-      localId: `ext_${Date.now()}_${idx}`,
-      latex: c.latex,
-      inputFormat: "latex",
-      sourceLabel: c.sourceLabel,
-    }));
-    void sendMessage(
-      `Confirmed ${newEqs.length} extracted equation(s) for validation.`,
-      null,
-      newEqs,
-    );
+  const handleConfirmExtraction = (candidateId: string, editedLatex?: string) => {
+    const editedEqs: ChatEquationItem[] =
+      editedLatex && editedLatex.trim()
+        ? [
+            {
+              localId: `edited_${candidateId}`,
+              latex: editedLatex.trim(),
+              inputFormat: "latex",
+              sourceLabel: `confirmed_edit:${candidateId}`,
+            },
+          ]
+        : [];
+    void sendMessage({
+      overrideText: `Confirmed extracted equation (${candidateId}).`,
+      overrideEquations: editedEqs,
+      confirmExtractionIds: editedLatex ? [] : [candidateId],
+      rejectExtractionIds: editedLatex ? [candidateId] : [],
+    });
   };
 
-  const handleLoadDevOcrFixture = (messageId: string, attachmentId: string) => {
-    const fixture = buildDevOcrFixture(attachmentId);
-    setConversations((prev) =>
-      prev.map((c) =>
-        c.id === activeConversation.id
-          ? {
-              ...c,
-              messages: c.messages.map((m) =>
-                m.id === messageId && m.extractionResults
-                  ? {
-                      ...m,
-                      extractionResults: m.extractionResults.map((er) =>
-                        er.attachment.attachment_id === attachmentId
-                          ? { ...er, extraction: fixture }
-                          : er,
-                      ),
-                    }
-                  : m,
-              ),
-            }
-          : c,
-      ),
-    );
+  const handleRejectExtraction = (candidateId: string) => {
+    void sendMessage({
+      overrideText: `Rejected extracted equation (${candidateId}).`,
+      rejectExtractionIds: [candidateId],
+    });
   };
 
   const handleProvideParameter = (
@@ -328,36 +330,24 @@ export function App() {
     unit: string,
   ) => {
     const num = Number(rawValue);
-    const updatedCtx: Conversation["context"] = {
-      ...activeConversation.context,
-      parameters: {
-        ...activeConversation.context.parameters,
-        [missing.symbol]: {
-          value: !Number.isNaN(num) && rawValue !== "" ? num : rawValue,
-          unit,
-          layer: missing.layer,
-          symbolic: Number.isNaN(num),
-          source: "user_supplied",
-        },
-      },
+    const param: ParameterInputPayload = {
+      value: !Number.isNaN(num) && rawValue !== "" ? num : rawValue,
+      unit,
+      layer: missing.layer,
+      symbolic: Number.isNaN(num),
+      source: "user_supplied",
     };
-    void sendMessage(
-      `Provided parameter ${missing.symbol} = ${rawValue} (${unit}).`,
-      null,
-      [],
-      updatedCtx,
-    );
+    void sendMessage({
+      overrideText: `Provided parameter ${missing.symbol} = ${rawValue} (${unit}).`,
+      parameters: { [missing.symbol]: param },
+    });
   };
 
   const handleConfirmAssumption = (assumption: string) => {
-    const updatedAssumptions = activeConversation.context.assumptions.includes(assumption)
-      ? activeConversation.context.assumptions
-      : [...activeConversation.context.assumptions, assumption];
-    const updatedCtx: Conversation["context"] = {
-      ...activeConversation.context,
-      assumptions: updatedAssumptions,
-    };
-    void sendMessage(`Confirmed assumption: ${assumption}.`, null, [], updatedCtx);
+    void sendMessage({
+      overrideText: `Confirmed assumption ${assumption}.`,
+      assumptions: [assumption],
+    });
   };
 
   const handlePreviewDevDerivation = (messageId: string) => {
@@ -455,9 +445,7 @@ export function App() {
           </div>
 
           <div className="chat-header-right">
-            {backendError && (
-              <span className="badge badge-danger">Backend Offline</span>
-            )}
+            {backendError && <span className="badge badge-danger">Backend Offline</span>}
             <button type="button" className="btn btn-outline btn-xs" onClick={handleNewChat}>
               New Chat
             </button>
@@ -477,7 +465,10 @@ export function App() {
             <WelcomeScreen
               composer={composerElement(true)}
               onSelectSuggestion={(promptText, targetId) => {
-                void sendMessage(promptText, targetId ?? null);
+                void sendMessage({
+                  overrideText: promptText,
+                  overrideTargetId: targetId ?? null,
+                });
               }}
             />
           ) : (
@@ -491,8 +482,8 @@ export function App() {
                       allEquations={equations}
                       allSymbols={symbols}
                       devFixturesEnabled={devFixturesEnabled}
-                      onConfirmExtractedEquations={handleConfirmExtractedEquations}
-                      onLoadDevOcrFixture={handleLoadDevOcrFixture}
+                      onConfirmExtraction={handleConfirmExtraction}
+                      onRejectExtraction={handleRejectExtraction}
                       onProvideParameter={handleProvideParameter}
                       onConfirmAssumption={handleConfirmAssumption}
                       onPreviewDevDerivation={handlePreviewDevDerivation}

@@ -7,7 +7,7 @@ The frontend is a **chatbot-first** React 18 + TypeScript + Vite conversational 
 - `frontend/src/types/api.ts`: Typed request/response interfaces matching `/api/v1/*` and the shared `DerivationResultContract`.
 - `frontend/src/types/chat.ts`: Frontend conversation state (`Conversation`, `ChatMessage`, `ConversationContextState`, `ChatEquationItem`, `ChatAttachmentSummary`).
 - `frontend/src/services/apiClient.ts`: Environment-configured (`VITE_API_BASE_URL`) HTTP + XHR client with `AbortController` timeout/cancellation, retries, and upload progress.
-- `frontend/src/services/chatService.ts`: Conversational service adapter (`runChatTurn`, `buildConversationalSummary`) orchestrating attachment extraction, target-equation status checks, and `POST /api/v1/problems/analyze` with conversation context.
+- `frontend/src/services/chatService.ts`: Unified conversational adapter (`runChatTurn`, `clearServerConversation`) calling `POST /api/v1/chat` and `DELETE /api/v1/chat/{conversation_id}`, relying on backend `ChatContextSnapshot` as the authoritative mathematical context.
 - `frontend/src/utils/KatexRenderer.tsx`: Safe KaTeX renderer (`trust: false`, raw-LaTeX fallback).
 - `frontend/src/app/App.tsx` & `App.css`:
   - Collapsible conversation sidebar (`+ New Chat`, conversation switcher, delete, Settings trigger).

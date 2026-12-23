@@ -1,10 +1,7 @@
 import type {
-  AnalyzeProblemResponse,
-  AttachmentUploadItem,
+  ChatContextSnapshot,
+  ChatResponsePayload,
   DerivationResultContract,
-  EquationStatusResponse,
-  ExtractionResponse,
-  ParameterInputPayload,
 } from "./api";
 
 export interface ChatEquationItem {
@@ -32,29 +29,18 @@ export interface ChatMessage {
   equations?: ChatEquationItem[];
   attachments?: ChatAttachmentSummary[];
   targetEquationId?: string;
-  targetStatus?: EquationStatusResponse | null;
-  analysis?: AnalyzeProblemResponse | null;
-  extractionResults?: Array<{
-    attachment: AttachmentUploadItem;
-    extraction: ExtractionResponse;
-  }>;
+  chatResponse?: ChatResponsePayload | null;
   derivation?: DerivationResultContract | null;
   error?: string | null;
   isLoading?: boolean;
 }
 
-export interface ConversationContextState {
-  confirmedEquations: ChatEquationItem[];
-  parameters: Record<string, ParameterInputPayload>;
-  assumptions: string[];
-  activeTargetEquationId: string | null;
-}
-
 export interface Conversation {
   id: string;
+  serverConversationId: string | null;
   title: string;
   createdAt: string;
   updatedAt: string;
   messages: ChatMessage[];
-  context: ConversationContextState;
+  serverContext: ChatContextSnapshot | null;
 }
