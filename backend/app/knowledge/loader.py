@@ -9,11 +9,13 @@ from typing import Any
 
 import yaml
 
+from app.input_pipeline.expression_parser import ExpressionParseError, parse_math_expression
 from app.knowledge.models import (
     AliasRecord,
     AssumptionRecord,
     CorrectionEntry,
     DerivationNode,
+    DerivationSpecification,
     DispersionMatrix,
     EquationRecord,
     KnowledgeBaseBundle,
@@ -266,6 +268,15 @@ def load_knowledge_base(
     corrections = _parse_correction_registry(correction_registry_path)
     _validate_correction_registry_sync(correction_registry_path, equations, dispersion_matrix)
 
+    derivation_spec: DerivationSpecification | None = None
+    spec_path = kb_dir / "specifications" / "derivation_spec.yaml"
+    if spec_path.exists():
+        try:
+            derivation_spec = DerivationSpecification.model_validate(_load_yaml(spec_path))
+        except Exception as exc:
+            raise KnowledgeBaseLoadError(f"Invalid derivation_spec.yaml: {exc}") from exc
+        _validate_derivation_spec(derivation_spec, equations, symbols, assumptions)
+
     return KnowledgeBaseBundle(
         paper_metadata=paper_metadata,
         equations=equations,
@@ -276,7 +287,107 @@ def load_knowledge_base(
         materials=materials,
         derivation_graph=derivation_graph,
         corrections=corrections,
+        derivation_spec=derivation_spec,
     )
+
+
+def _is_known_symbol_or_component(sym_id: str, symbols: dict[str, SymbolRecord]) -> bool:
+    """Return True if `sym_id` is a declared symbol ID or matches a symbol's component_patterns."""
+    if sym_id in symbols:
+        return True
+    for rec in symbols.values():
+        for pat in rec.component_patterns:
+            if re.fullmatch(pat, sym_id):
+                return True
+    return False
+
+
+def _validate_derivation_spec(
+    spec: DerivationSpecification,
+    equations: dict[str, EquationRecord],
+    symbols: dict[str, SymbolRecord],
+    assumptions: dict[str, AssumptionRecord],
+) -> None:
+    """Validate symbol, equation, assumption references and expression syntax in DerivationSpecification."""
+    for key, sc in spec.strain_conventions.items():
+        if sc.id != key:
+            raise KnowledgeBaseLoadError(f"Strain convention key '{key}' does not match id '{sc.id}'")
+        for sym_id in sc.displacement_symbols + sc.coordinates:
+            if sym_id not in symbols:
+                raise KnowledgeBaseLoadError(f"Strain convention '{key}' references unknown symbol '{sym_id}'")
+        for eq_id in sc.source_equation_ids:
+            if eq_id not in equations:
+                raise KnowledgeBaseLoadError(f"Strain convention '{key}' references unknown equation '{eq_id}'")
+        for asm_id in sc.assumptions:
+            if asm_id not in assumptions:
+                raise KnowledgeBaseLoadError(f"Strain convention '{key}' references unknown assumption '{asm_id}'")
+        for comp_name, latex_expr in sc.definitions.items():
+            try:
+                parse_math_expression(latex_expr)
+            except ExpressionParseError as exc:
+                raise KnowledgeBaseLoadError(
+                    f"Invalid expression in strain_conventions['{key}'].definitions['{comp_name}']: {exc}"
+                ) from exc
+
+    for key, ins in spec.inertia_specs.items():
+        if ins.id != key:
+            raise KnowledgeBaseLoadError(f"Inertia spec key '{key}' does not match id '{ins.id}'")
+        for sym_id in [
+            ins.density_symbol,
+            ins.nonlocal_param_symbol,
+            ins.displacement_symbol,
+            ins.time_coordinate,
+            *ins.coordinates,
+            *ins.laplacian_coordinates,
+        ]:
+            if sym_id not in symbols:
+                raise KnowledgeBaseLoadError(f"Inertia spec '{key}' references unknown symbol '{sym_id}'")
+        for eq_id in ins.source_equation_ids:
+            if eq_id not in equations:
+                raise KnowledgeBaseLoadError(f"Inertia spec '{key}' references unknown equation '{eq_id}'")
+        for asm_id in ins.assumptions:
+            if asm_id not in assumptions:
+                raise KnowledgeBaseLoadError(f"Inertia spec '{key}' references unknown assumption '{asm_id}'")
+
+    seen_rows: set[int] = set()
+    for bc in spec.boundary_interface_conditions:
+        if bc.row_index in seen_rows:
+            raise KnowledgeBaseLoadError(f"Duplicate boundary_interface_conditions row_index: {bc.row_index}")
+        seen_rows.add(bc.row_index)
+        if bc.target_equation_id not in equations:
+            raise KnowledgeBaseLoadError(f"Boundary condition '{bc.id}' references unknown target '{bc.target_equation_id}'")
+        for eq_id in bc.source_equation_ids:
+            if eq_id not in equations:
+                raise KnowledgeBaseLoadError(f"Boundary condition '{bc.id}' references unknown source '{eq_id}'")
+        for asm_id in bc.assumptions:
+            if asm_id not in assumptions:
+                raise KnowledgeBaseLoadError(f"Boundary condition '{bc.id}' references unknown assumption '{asm_id}'")
+        for coord_sym, val_latex in bc.evaluate_at.items():
+            if coord_sym not in symbols:
+                raise KnowledgeBaseLoadError(f"Boundary condition '{bc.id}' evaluate_at unknown symbol '{coord_sym}'")
+            try:
+                parse_math_expression(val_latex)
+            except ExpressionParseError as exc:
+                raise KnowledgeBaseLoadError(
+                    f"Invalid evaluate_at expression in boundary condition '{bc.id}': {exc}"
+                ) from exc
+        for mode_name, expr_latex in bc.expression_by_mode.items():
+            try:
+                parse_math_expression(expr_latex)
+            except ExpressionParseError as exc:
+                raise KnowledgeBaseLoadError(
+                    f"Invalid {mode_name} expression in boundary condition '{bc.id}': {exc}"
+                ) from exc
+        for sym_id in bc.normalization.remove_positive_power_symbols + bc.normalization.nonzero_assumptions:
+            if not _is_known_symbol_or_component(sym_id, symbols):
+                raise KnowledgeBaseLoadError(f"Boundary condition '{bc.id}' normalization unknown symbol '{sym_id}'")
+        if bc.normalization.scalar_divisor_latex:
+            try:
+                parse_math_expression(bc.normalization.scalar_divisor_latex)
+            except ExpressionParseError as exc:
+                raise KnowledgeBaseLoadError(
+                    f"Invalid scalar_divisor_latex in boundary condition '{bc.id}': {exc}"
+                ) from exc
 
 
 def extract_correction_id_from_text(text: str | None) -> str | None:
