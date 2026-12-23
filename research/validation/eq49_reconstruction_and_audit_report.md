@@ -98,7 +98,21 @@ Independently assembling rows `(43)–(48)` on $[D_{11}, D_{12}, D_{21}, D_{22},
 
 ---
 
-## 5. Final Conclusion on Equation (49)
+## 5. Stage 5.6: Equation (49) Determinant, Classical Limit & Limitations
 
-- **Symbolic Derivation Status:** The complete mathematical chain from `{Eq. 1, 2, 5, 19, 20, 37, 38}` (with supporting `3, 4, 39–42`) to `Eq. (49)` ($\det(\Delta) = 0$) has been **independently reconstructed and symbolically verified** in [derivation_pipeline.py](file:///c:/Users/shree/Desktop/Snehamoy%20sir%20project/snehamoy-sir-project/backend/app/mathematics/derivation_pipeline.py) and tested in [test_eq49_derivation.py](file:///c:/Users/shree/Desktop/Snehamoy%20sir%20project/snehamoy-sir-project/backend/tests/regression/test_eq49_derivation.py).
-- **Expert Review Gate:** Equation (49) **cannot** yet be marked unconditionally production-verified for numerical dispersion solving because its dependency closure contains unresolved/pending corrections requiring domain-expert sign-off: **`CORR_005`** (factor of `2` in $\Delta_{35}, \Delta_{36}$), **`CORR_009`–`010`** (characteristic quartics), **`CORR_012`** ($C'_{33}/C'_{34}$ swap in Eqs. 26–28), **`CORR_013`** (Eq. 21 inertia sign & $\nabla^2$ commutation), plus formal promotion of justified fixes **`CORR_001`–`004`, `CORR_006`**.
+### Complete Derivation Chain
+1. **Declarative KB & Specs:** `knowledge_base/equations/*.yaml` + `knowledge_base/specifications/derivation_spec.yaml` (`strain_conventions`, `inertia_specs`, `boundary_interface_conditions`).
+2. **M1 & M2 Chains:** `derive_m1_chain` and `derive_m2_chain` derive governing PDEs, harmonic systems, amplitude ratios, and quartic degrees via `SymbolicEngine` and `spec_interpreters.py`.
+3. **Boundary/Interface & $6\times 6$ Matrix:** `derive_boundary_and_6x6_matrix` evaluates and normalizes rows 1–6 and extracts `derived_matrix` (`MAT_001`).
+4. **Equation (49) Determinant (`EQ49_001`):** `derive_eq49_determinant_and_classical_limit` computes `derived_determinant = derived_matrix.det(method="berkowitz")` directly from `derived_matrix` and forms `eq49_condition = Eq(derived_determinant, 0)` with `verification_status = "conditional"` and `blocking_correction_ids = ["CORR_004", "CORR_005", "CORR_006"]`.
+
+### Factorization & Classical-Limit Verification (`CL_001`)
+- **Raw Determinant Status:** Preserved unfactored as `derived_determinant` (division-free Berkowitz determinant; global 6×6 symbolic factorization is not forced).
+- **Classical-Limit Result (from `derived_matrix`):**
+  - **Assumptions & Nonzero Conditions:** $H=0$, $C'_{24}=C'_{34}=0$, $C'_{44}=\mu > 0$, $C'_{33}=\mu(1-q_2^2)/(1-q_1^2)$, $C'_{23}=C'_{33}-2\mu$, $\eta_3 = -i/q_1$, $\eta_4 = -i q_2$, $q_1 > 0$, $q_2 > 0$, $1 - q_1^2 \neq 0$, $\mu \neq 0$.
+  - **`independent_audit`:** `block_triangular_verified = True`, `numeric_full_det_matches_product = True`, `rayleigh_check.status = "equivalent"` against $(1+q_2^2)^2 - 4 q_1 q_2$.
+  - **`paper_faithful`:** `block_triangular_verified = True`, `status = "not_equivalent"` (consequence of `CORR_005`/`CORR_006` repeated M2 bracket in Eq. 46).
+
+### Remaining Hardcoded Orchestration & Unresolved Corrections
+- **Remaining paper-specific orchestration:** Selected input/target IDs in `derivation_pipeline.py`, 2-line `(stiffness, density)` unpacking in `_instantiate_grading_subs`, momentum divergence `d/dy + d/dz` (not parsed from `PAPER_EQ_002`), harmonic factoring `exp(I*k*(y-c*t))`, 6-unknown ordering, Appendix A `beta_1` scaling, and `y, t, k, c, D_11, R_21` fallbacks in `spec_interpreters.py`.
+- **Expert Review Gate:** Equation (49) remains **`conditional` / unverified** pending domain-expert sign-off on **`CORR_005`** (factor `2` in $\Delta_{35}, \Delta_{36}$), **`CORR_007`–`010`** (`Eqs. 53–54`, $F_1..F_5$, $J_1..J_5$), **`CORR_012`** (Eqs. 26–28), **`CORR_013`** (Eq. 21 inertia sign & $\nabla^2$ commutation), and promotion of **`CORR_001`–`004`, `CORR_006`**.

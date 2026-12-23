@@ -233,6 +233,21 @@ def check_symbolic_equivalence(
                 )
         except TypeError:
             pass
+    if diff.is_Mul or diff.is_Pow or diff.is_Symbol:
+        allowed_nz = set(positive_symbols) | set(nonzero_symbols)
+        factors = diff.as_ordered_factors()
+        if all(
+            (f.is_number and f != 0)
+            or isinstance(f, sp.exp)
+            or (f.is_Symbol and f.name in allowed_nz)
+            or (f.is_Pow and ((f.base.is_Symbol and f.base.name in allowed_nz) or isinstance(f.base, sp.exp)))
+            for f in factors
+        ):
+            return EquivalenceResult(
+                status="not_equivalent",
+                difference_latex=sp.latex(diff),
+                details="Product of nonzero/exponential/declared-nonzero factors is provably non-zero.",
+            )
 
     return EquivalenceResult(
         status="inconclusive",

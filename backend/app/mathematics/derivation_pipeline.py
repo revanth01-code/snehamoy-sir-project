@@ -50,6 +50,18 @@ class MatrixComparisonEntry:
     vs_computational: EquivalenceResult | None = None
 
 
+@dataclass(frozen=True)
+class ClassicalLimitResult:
+    """Classical isotropic half-space reduction result derived from `derived_matrix`."""
+
+    status: Literal["equivalent", "not_equivalent", "inconclusive"]
+    assumptions: list[str]
+    block_triangular_verified: bool
+    numeric_full_det_matches_product: bool
+    rayleigh_check: EquivalenceResult
+    details: str
+
+
 @dataclass
 class FullDerivationResult:
     mode: DerivationMode
@@ -65,6 +77,9 @@ class FullDerivationResult:
     matrix_comparisons: list[MatrixComparisonEntry]
     status: Literal["completed", "blocked"] = "completed"
     blocked_reason: str | None = None
+    derived_determinant: sp.Basic | None = None
+    eq49_condition: sp.Equality | None = None
+    classical_limit: ClassicalLimitResult | None = None
     m1_checks: dict[str, EquivalenceResult] = field(default_factory=dict)
     m2_checks: dict[str, EquivalenceResult] = field(default_factory=dict)
     bc_checks: dict[str, EquivalenceResult] = field(default_factory=dict)
@@ -236,8 +251,8 @@ def _instantiate_grading_subs(
     return subs, sp.simplify(dens_eq.rhs / sp.Symbol(str(dens_eq.lhs).replace("rho_", "rho_prime_")))
 
 
-_DOMAIN_POSITIVE = ("k", "H", "b", "rho_prime_1", "rho_prime_2")
-_DOMAIN_NONZERO = ("k", "H", "B_prime_22", "B_prime_23", "beta_1")
+_DOMAIN_POSITIVE = ("k", "H", "b", "rho_prime_1", "rho_prime_2", "s_1", "s_2")
+_DOMAIN_NONZERO = ("k", "H", "B_prime_22", "B_prime_23", "B_prime_33", "beta_1")
 
 
 def _parse_chained_ratios(engine: SymbolicEngine, latex_str: str) -> tuple[sp.Basic, sp.Basic]:
@@ -837,11 +852,15 @@ def derive_boundary_and_6x6_matrix(
     for elem in dm.elements:
         derived_entry = derived_matrix[elem.row - 1, elem.col - 1]
         src_expr, _ = engine.parse_to_sympy(elem.source_latex or elem.latex)
-        vs_src = check_symbolic_equivalence(derived_entry, src_expr)
+        vs_src = check_symbolic_equivalence(
+            derived_entry, src_expr, positive_symbols=_DOMAIN_POSITIVE, nonzero_symbols=_DOMAIN_NONZERO
+        )
         vs_comp = None
         if elem.computational_latex:
             comp_expr, _ = engine.parse_to_sympy(elem.computational_latex)
-            vs_comp = check_symbolic_equivalence(derived_entry, comp_expr)
+            vs_comp = check_symbolic_equivalence(
+                derived_entry, comp_expr, positive_symbols=_DOMAIN_POSITIVE, nonzero_symbols=_DOMAIN_NONZERO
+            )
         comparisons.append(
             MatrixComparisonEntry(
                 row=elem.row,
@@ -854,6 +873,141 @@ def derive_boundary_and_6x6_matrix(
         )
 
     return bc_trace, mat_trace, derived_matrix, bc_checks, comparisons, discrepancies, normalizations
+
+
+def derive_eq49_determinant_and_classical_limit(
+    derived_matrix: sp.Matrix,
+    mode: DerivationMode,
+    mat_trace: DerivationTrace,
+) -> tuple[sp.Basic, sp.Equality, ClassicalLimitResult]:
+    """Compute det(derived_matrix) = 0 for PAPER_EQ_049 and verify classical isotropic limit."""
+    det_raw = derived_matrix.det(method="berkowitz")
+    eq49_cond = sp.Eq(det_raw, 0)
+    mat_trace.add_step(
+        TransformationStep(
+            step_id="EQ49_001",
+            operation=f"compute_determinant_eq49_{mode}",
+            input_latex=r"\Delta_{6\times 6}",
+            output_latex=r"\det(\Delta_{6\times 6}) = 0",
+            source_equation_ids=[
+                "PAPER_EQ_043",
+                "PAPER_EQ_044",
+                "PAPER_EQ_045",
+                "PAPER_EQ_046",
+                "PAPER_EQ_047",
+                "PAPER_EQ_048",
+                "PAPER_EQ_049",
+            ],
+            assumptions_used=["ASM_011", "ASM_012"],
+            verification_status="conditional",
+            blocking_correction_ids=["CORR_004", "CORR_005", "CORR_006"],
+        )
+    )
+
+    # Classical isotropic half-space reduction directly from `derived_matrix`
+    H, B22p, B23p, B33p = sp.symbols("H B_prime_22 B_prime_23 B_prime_33")
+    C23p, C24p, C33p, C34p, C44p = sp.symbols("C_prime_23 C_prime_24 C_prime_33 C_prime_34 C_prime_44")
+    q1, q2, s1, s2 = sp.symbols("q_1 q_2 s_1 s_2")
+    g1, g2, g3, g4, e3, e4 = sp.symbols("gamma_1 gamma_2 gamma_3 gamma_4 eta_3 eta_4")
+    mu = sp.Symbol("mu", positive=True)
+    C33_sym, C23_sym = sp.symbols("C33_sym C23_sym")
+
+    classical_assumptions = [
+        "H = 0",
+        "C'_24 = 0, C'_34 = 0",
+        "C'_44 = mu > 0",
+        "C'_33 = mu*(1 - q_2^2)/(1 - q_1^2), C'_23 = C'_33 - 2*mu",
+        "eta_3 = -i/q_1, eta_4 = -i*q_2",
+        "q_1 > 0, q_2 > 0, q_1 != 0, 1 - q_1^2 != 0, mu != 0",
+    ]
+
+    e3_iso = -sp.I / q1
+    e4_iso = -sp.I * q2
+    m6_iso_sym = derived_matrix.subs(
+        {
+            H: 0,
+            C24p: 0,
+            C34p: 0,
+            C33p: C33_sym,
+            C23p: C23_sym,
+            C44p: mu,
+            e3: e3_iso,
+            e4: e4_iso,
+        }
+    )
+
+    m6_elim = m6_iso_sym.copy()
+    m6_elim.row_op(2, lambda v, j: v - (B22p - B23p) * m6_iso_sym[0, j])
+    m6_elim.row_op(3, lambda v, j: v - m6_iso_sym[1, j])
+    row_perm = [0, 1, 4, 5, 2, 3]
+    inversions = sum(1 for i in range(len(row_perm)) for j in range(i + 1, len(row_perm)) if row_perm[i] > row_perm[j])
+    perm_sign = (-1) ** inversions
+    m6_block = m6_elim[row_perm, :]
+
+    zero_block = m6_block[4:6, 0:4].applyfunc(sp.expand)
+    block_triangular_verified = all(entry == 0 for entry in zero_block)
+
+    m1_4x4 = m6_block[0:4, 0:4]
+    m2_2x2 = m6_block[4:6, 4:6]
+    num_subs = {
+        B22p: 5,
+        B23p: 2,
+        B33p: 4,
+        s1: sp.Rational(1, 2),
+        s2: sp.Rational(1, 3),
+        g1: 2,
+        g2: 3,
+        g3: 5,
+        g4: 7,
+        q1: sp.Rational(3, 5),
+        q2: sp.Rational(4, 5),
+        mu: 3,
+        C33_sym: sp.Rational(27, 16),
+        C23_sym: sp.Rational(-69, 16),
+    }
+    num_full_det = sp.expand(m6_iso_sym.subs(num_subs).det(method="berkowitz"))
+    num_prod_det = sp.expand((perm_sign * m1_4x4.det(method="berkowitz") * m2_2x2.det(method="berkowitz")).subs(num_subs))
+    numeric_full_det_matches_product = num_full_det == num_prod_det
+
+    c33_iso = mu * (1 - q2**2) / (1 - q1**2)
+    c23_iso = c33_iso - 2 * mu
+    m2_2x2_iso = m2_2x2.subs({C33_sym: c33_iso, C23_sym: c23_iso})
+    det_m2_2x2 = sp.cancel(m2_2x2_iso.det(method="berkowitz"))
+    rayleigh_from_derived = sp.cancel(det_m2_2x2 * q1 / (sp.I * mu**2))
+    classical_rayleigh_rhs = (1 + q2**2) ** 2 - 4 * q1 * q2
+    rayleigh_check = check_symbolic_equivalence(
+        rayleigh_from_derived,
+        classical_rayleigh_rhs,
+        positive_symbols=("q_1", "q_2", "mu"),
+        nonzero_symbols=("q_1", "mu"),
+    )
+
+    if not block_triangular_verified or not numeric_full_det_matches_product:
+        cl_status: Literal["equivalent", "not_equivalent", "inconclusive"] = "inconclusive"
+    else:
+        cl_status = rayleigh_check.status  # type: ignore[assignment]
+
+    cl_result = ClassicalLimitResult(
+        status=cl_status,
+        assumptions=classical_assumptions,
+        block_triangular_verified=block_triangular_verified,
+        numeric_full_det_matches_product=numeric_full_det_matches_product,
+        rayleigh_check=rayleigh_check,
+        details=f"Classical limit from derived_matrix ({mode}): block_triangular={block_triangular_verified}, rayleigh={rayleigh_check.status}.",
+    )
+    mat_trace.add_step(
+        TransformationStep(
+            step_id="CL_001",
+            operation=f"verify_classical_limit_{mode}",
+            input_latex=r"\det(\Delta_{6\times 6})|_{H=0,\;\text{iso}}",
+            output_latex=sp.latex(rayleigh_from_derived),
+            source_equation_ids=["PAPER_EQ_049", "PAPER_EQ_053"],
+            assumptions_used=["ASM_016"],
+            verification_status=cl_status,
+            blocking_correction_ids=["CORR_005", "CORR_006"] if mode == "paper_faithful" else [],
+        )
+    )
+    return det_raw, eq49_cond, cl_result
 
 
 def run_full_derivation_to_eq49(
@@ -905,6 +1059,8 @@ def run_full_derivation_to_eq49(
             discrepancies=m1_disc + m2_disc,
         )
 
+    det_raw, eq49_cond, cl_result = derive_eq49_determinant_and_classical_limit(derived_matrix, mode, mat_trace)
+
     return FullDerivationResult(
         mode=mode,
         dependency_closure=closure,
@@ -919,6 +1075,9 @@ def run_full_derivation_to_eq49(
         matrix_comparisons=comparisons,
         status="completed",
         blocked_reason=None,
+        derived_determinant=det_raw,
+        eq49_condition=eq49_cond,
+        classical_limit=cl_result,
         m1_checks=m1_checks,
         m2_checks=m2_checks,
         bc_checks=bc_checks,

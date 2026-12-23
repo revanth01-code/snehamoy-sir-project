@@ -94,7 +94,7 @@ def test_full_derivation_to_eq49_and_matrix_comparison() -> None:
                 f"Verified element {comp.symbol} mismatch: {comp.vs_source.residual}"
             )
         elif comp.symbol in ("Delta_23", "Delta_24", "Delta_43", "Delta_44"):
-            assert comp.vs_source.status != "equivalent"
+            assert comp.vs_source.status == "not_equivalent"
             assert comp.vs_source.difference_latex != "0"
             assert comp.vs_computational is not None
             assert comp.vs_computational.status == "equivalent"
@@ -437,3 +437,60 @@ def test_stage5_invalid_specs_missing_symbols_and_unsupported_ops_fail_safely(tm
     )
     with pytest.raises(KnowledgeBaseLoadError, match="Invalid expression"):
         load_knowledge_base(kb3, corr3)
+
+
+def test_stage5_6_eq49_determinant_classical_limit_and_delta23_24() -> None:
+    """Verify Eq. (49) determinant, provenance, classical limit, and Delta_23/24 statuses."""
+    import sympy as sp
+
+    reg = _get_registry()
+    dual = run_dual_mode_derivation_to_eq49(reg)
+    ia = dual.independent_audit
+    pf = dual.paper_faithful
+
+    # 1. Determinant & Eq. (49) condition derived directly from derived_matrix
+    assert ia.derived_matrix is not None
+    assert ia.derived_determinant is not None
+    assert ia.eq49_condition == sp.Eq(ia.derived_determinant, 0)
+    assert pf.derived_determinant is not None
+    assert pf.eq49_condition == sp.Eq(pf.derived_determinant, 0)
+    assert ia.derived_determinant != pf.derived_determinant
+
+    # Numerical spot-check proving derived_determinant == det(derived_matrix) without shortcuts
+    spot_subs = {sym: sp.Rational(idx + 2, 3) for idx, sym in enumerate(sorted(ia.derived_matrix.free_symbols, key=str))}
+    assert sp.expand(ia.derived_determinant.subs(spot_subs) - ia.derived_matrix.subs(spot_subs).det(method="berkowitz")) == 0
+
+    # 2. Determinant & classical-limit provenance in matrix_trace
+    mat_steps = {s.step_id: s for s in ia.matrix_trace.steps}
+    assert "EQ49_001" in mat_steps
+    assert mat_steps["EQ49_001"].operation == "compute_determinant_eq49_independent_audit"
+    assert "PAPER_EQ_049" in mat_steps["EQ49_001"].source_equation_ids
+    assert mat_steps["EQ49_001"].verification_status == "conditional"
+    assert "CL_001" in mat_steps
+
+    # 3. Classical-limit verification from derived_matrix in both modes
+    assert ia.classical_limit is not None
+    assert ia.classical_limit.block_triangular_verified is True
+    assert ia.classical_limit.numeric_full_det_matches_product is True
+    assert ia.classical_limit.status == "equivalent"
+    assert ia.classical_limit.rayleigh_check.status == "equivalent"
+    assert any("H = 0" in a for a in ia.classical_limit.assumptions)
+    assert any("1 - q_1^2 != 0" in a for a in ia.classical_limit.assumptions)
+
+    assert pf.classical_limit is not None
+    assert pf.classical_limit.block_triangular_verified is True
+    assert pf.classical_limit.status == "not_equivalent"
+
+    # 4. Strict correction-gate blocking leaves determinant/Eq. (49) uncomputed
+    blocked = run_full_derivation_to_eq49(reg, strict_kb_gates=True)
+    assert blocked.status == "blocked"
+    assert blocked.derived_determinant is None
+    assert blocked.eq49_condition is None
+    assert blocked.classical_limit is None
+
+    # 5. Delta_23 and Delta_24 report not_equivalent vs source and equivalent vs computational
+    by_sym = {c.symbol: c for c in ia.matrix_comparisons}
+    for sym in ("Delta_23", "Delta_24"):
+        assert by_sym[sym].vs_source.status == "not_equivalent"
+        assert by_sym[sym].vs_computational is not None
+        assert by_sym[sym].vs_computational.status == "equivalent"
