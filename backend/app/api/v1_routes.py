@@ -11,6 +11,8 @@ from fastapi.responses import FileResponse
 from app.config import Settings, get_settings
 from app.knowledge.loader import load_knowledge_base
 from app.knowledge.registry import KnowledgeRegistry
+from app.reasoning.nl_interpreter import DeterministicKBInterpreter, NLInterpreterProtocol
+from app.reasoning.plan_models import SymbolicExecutorProtocol
 from app.schemas.attachments import (
     AttachmentUploadItem,
     AttachmentUploadResponse,
@@ -18,6 +20,7 @@ from app.schemas.attachments import (
     ExtractionResponse,
     RejectedAttachmentItem,
 )
+from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.requests import AnalyzeProblemRequest
 from app.schemas.responses import AnalyzeProblemResponse
 from app.services.analyze_service import analyze_problem
@@ -27,6 +30,8 @@ from app.services.attachment_service import (
     load_attachment_metadata,
     store_validated_attachment,
 )
+from app.services.chat_service import process_chat_turn
+from app.services.conversation_store import ConversationStore
 from app.services.extraction_service import ExtractionProvider, get_extraction_provider
 from app.services.health import get_health_status
 
@@ -49,6 +54,21 @@ def get_extraction_provider_dep(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> ExtractionProvider:
     return get_extraction_provider(settings)
+
+
+@lru_cache
+def get_conversation_store() -> ConversationStore:
+    return ConversationStore()
+
+
+def get_nl_interpreter_dep(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> NLInterpreterProtocol:
+    return DeterministicKBInterpreter(ai_provider_status=settings.ai_provider)
+
+
+def get_symbolic_executor_dep() -> SymbolicExecutorProtocol | None:
+    return None
 
 
 @v1_router.get("/health", summary="Versioned service health")
@@ -272,3 +292,42 @@ def extract_from_attachment(
         raise HTTPException(status_code=404, detail="Attachment not found or expired.")
     item, payload_path = loaded
     return provider.extract(item, payload_path)
+
+
+@v1_router.post(
+    "/chat",
+    response_model=ChatResponse,
+    summary="Unified conversational orchestration endpoint for M1 derivation planning",
+)
+def chat_endpoint(
+    payload: ChatRequest,
+    settings: Annotated[Settings, Depends(get_settings)],
+    registry: Annotated[KnowledgeRegistry, Depends(get_registry)],
+    store: Annotated[ConversationStore, Depends(get_conversation_store)],
+    extraction_provider: Annotated[ExtractionProvider, Depends(get_extraction_provider_dep)],
+    nl_interpreter: Annotated[NLInterpreterProtocol, Depends(get_nl_interpreter_dep)],
+    symbolic_executor: Annotated[
+        SymbolicExecutorProtocol | None, Depends(get_symbolic_executor_dep)
+    ],
+) -> ChatResponse:
+    return process_chat_turn(
+        request=payload,
+        registry=registry,
+        settings=settings,
+        conversation_store=store,
+        extraction_provider=extraction_provider,
+        nl_interpreter=nl_interpreter,
+        symbolic_executor=symbolic_executor,
+    )
+
+
+@v1_router.delete(
+    "/chat/{conversation_id}",
+    summary="Clear conversation context and start fresh",
+)
+def reset_chat_endpoint(
+    conversation_id: str,
+    store: Annotated[ConversationStore, Depends(get_conversation_store)],
+) -> dict[str, object]:
+    deleted = store.delete(conversation_id)
+    return {"conversation_id": conversation_id, "cleared": deleted}

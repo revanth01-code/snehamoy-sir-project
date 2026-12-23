@@ -355,4 +355,83 @@ describe("Rayleigh Wave AI Member 3 Frontend", () => {
       await screen.findByText(/Development-Only UI Fixture \(Non-Production\)/i),
     ).toBeInTheDocument();
   });
+
+  it("sends conversational M1 chat messages and clears context on New Conversation", async () => {
+    vi.spyOn(apiClient, "sendChat").mockResolvedValue({
+      conversation_id: "conv-123",
+      turn_index: 2,
+      assistant_message:
+        "Validated derivation plan for PAPER_EQ_006 is ready (1 steps). Note: This is a validated execution plan, not an executed or mathematically verified derivation.",
+      status: "ready_plan",
+      clarification_questions: [],
+      pending_extractions: [],
+      plan: {
+        plan_id: "plan-1",
+        status: "ready",
+        target_equation_id: "PAPER_EQ_006",
+        ordered_equation_ids: ["PAPER_EQ_006"],
+        steps: [
+          {
+            step_index: 1,
+            step_id: "STEP_001",
+            operation: "substitute",
+            input_equation_ids: [],
+            output_equation_id: "PAPER_EQ_006",
+            required_symbols: ["u_2"],
+            required_assumptions: ["ASM_001"],
+            latex_preference: "latex",
+            provenance: {
+              original_equation_number: "(6)",
+              source_page: 4,
+              layer: "M1",
+              verification_status: "verified",
+              parent_step_ids: [],
+            },
+          },
+        ],
+        layers_involved: ["M1"],
+        unimplemented_layers: [],
+        missing_dependencies: [],
+        missing_inputs: [],
+        missing_assumptions: [],
+        parameter_issues: [],
+        blocking_corrections: [],
+        rejection_reasons: [],
+        is_verified_derivation: false,
+      },
+      validation: { valid: true, enforced_status: "ready", errors: [] },
+      execution_result: null,
+      is_verified_derivation: false,
+      ai_provider_status: "unconfigured",
+      ocr_provider_status: "unconfigured",
+      executor_status: "unavailable",
+      context: {
+        conversation_id: "conv-123",
+        target_equation_id: "PAPER_EQ_006",
+        confirmed_equations: [],
+        confirmed_equation_ids: [],
+        parameters: {},
+        assumptions: [],
+        pending_extractions: [],
+      },
+      limitations: [],
+    });
+    const resetSpy = vi.spyOn(apiClient, "resetChat").mockResolvedValue({
+      conversation_id: "conv-123",
+      cleared: true,
+    });
+
+    render(<App />);
+    const input = await screen.findByLabelText("Chat message to M1 assistant");
+    fireEvent.change(input, { target: { value: "Derive PAPER_EQ_006" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send to Assistant" }));
+
+    expect(
+      await screen.findByText("Validated Plan (Not Executed / Not Verified)"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Ordered Derivation Plan \(1 steps\):/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "New Conversation" }));
+    await waitFor(() => expect(resetSpy).toHaveBeenCalledWith("conv-123"));
+  });
 });

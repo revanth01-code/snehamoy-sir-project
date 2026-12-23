@@ -2,6 +2,8 @@ import type {
   AnalyzeProblemRequest,
   AnalyzeProblemResponse,
   AttachmentUploadResponse,
+  ChatRequestPayload,
+  ChatResponsePayload,
   EquationRecord,
   EquationStatusResponse,
   ExtractionResponse,
@@ -266,5 +268,30 @@ export const apiClient = {
 
   getAttachmentPreviewUrl(attachmentId: string): string {
     return `${getApiBaseUrl()}/api/v1/attachments/${encodeURIComponent(attachmentId)}/preview`;
+  },
+
+  sendChat(
+    payload: ChatRequestPayload,
+    options?: RequestOptions,
+  ): Promise<ChatResponsePayload> {
+    return requestJson<ChatResponsePayload>(
+      "/api/v1/chat",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+      options,
+    );
+  },
+
+  resetChat(
+    conversationId: string,
+    options?: RequestOptions,
+  ): Promise<{ conversation_id: string; cleared: boolean }> {
+    return requestJson<{ conversation_id: string; cleared: boolean }>(
+      `/api/v1/chat/${encodeURIComponent(conversationId)}`,
+      { method: "DELETE" },
+      options,
+    );
   },
 };
