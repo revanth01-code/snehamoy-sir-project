@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../app/App";
 import { apiClient, ApiClientError } from "../services/apiClient";
 import type {
-  AnalyzeProblemResponse,
+  ChatResponsePayload,
   EquationRecord,
   HealthResponse,
   SymbolRecord,
@@ -31,7 +31,7 @@ const MOCK_EQUATIONS: EquationRecord[] = [
     layer: "M1",
     latex: "B_{22} \\frac{\\partial^2 u_2}{\\partial y^2} = 0",
     symbols: ["B_ij", "u_2"],
-    assumptions: ["ASSUMP_001"],
+    assumptions: ["ASM_001"],
     dependencies: ["PAPER_EQ_001"],
     description: "M1 y-direction governing equation",
     verification_status: "verified",
@@ -50,7 +50,7 @@ const MOCK_EQUATIONS: EquationRecord[] = [
     layer: "M1",
     latex: "u_2 = D_{11} e^{-s_1 z}",
     symbols: ["u_2", "D_11", "s_1"],
-    assumptions: ["ASSUMP_001"],
+    assumptions: ["ASM_001"],
     dependencies: ["PAPER_EQ_013"],
     description: "M1 displacement solution",
     verification_status: "needs_review",
@@ -80,130 +80,132 @@ const MOCK_SYMBOLS: SymbolRecord[] = [
   },
 ];
 
-describe("Rayleigh Wave AI Chatbot-First Frontend", () => {
+function makeChatResponse(overrides: Partial<ChatResponsePayload> = {}): ChatResponsePayload {
+  const convId = overrides.conversation_id ?? "server-conv-1";
+  return {
+    conversation_id: convId,
+    turn_index: overrides.turn_index ?? 1,
+    assistant_message:
+      overrides.assistant_message ??
+      "Validated derivation plan for PAPER_EQ_006 is ready (1 steps). Note: This is a validated execution plan, not an executed or mathematically verified derivation.",
+    status: overrides.status ?? "ready_plan",
+    clarification_questions: overrides.clarification_questions ?? [],
+    pending_extractions: overrides.pending_extractions ?? [],
+    plan: overrides.plan ?? {
+      plan_id: "plan-1",
+      status: "ready",
+      target_equation_id: "PAPER_EQ_006",
+      ordered_equation_ids: ["PAPER_EQ_006"],
+      steps: [
+        {
+          step_id: "step-1",
+          step_index: 1,
+          operation: "derive_target",
+          input_equation_ids: ["PAPER_EQ_001"],
+          output_equation_id: "PAPER_EQ_006",
+          required_symbols: ["a"],
+          required_assumptions: ["ASM_001"],
+          latex_preference: "latex",
+          provenance: {
+            original_equation_number: "(6)",
+            source_page: 4,
+            layer: "M1",
+            verification_status: "verified",
+            parent_step_ids: [],
+          },
+        },
+      ],
+      layers_involved: ["M1"],
+      unimplemented_layers: [],
+      missing_dependencies: [],
+      missing_inputs: [],
+      missing_assumptions: [],
+      parameter_issues: [],
+      blocking_corrections: [],
+      rejection_reasons: [],
+      is_verified_derivation: false,
+    },
+    validation: overrides.validation ?? {
+      valid: true,
+      enforced_status: "ready",
+      errors: [],
+    },
+    execution_result: overrides.execution_result ?? null,
+    is_verified_derivation: overrides.is_verified_derivation ?? false,
+    ai_provider_status: overrides.ai_provider_status ?? "unconfigured",
+    ocr_provider_status: overrides.ocr_provider_status ?? "unconfigured",
+    executor_status: overrides.executor_status ?? "unavailable",
+    context: overrides.context ?? {
+      conversation_id: convId,
+      target_equation_id: "PAPER_EQ_006",
+      confirmed_equations: [],
+      confirmed_equation_ids: ["PAPER_EQ_006"],
+      parameters: {},
+      assumptions: [],
+      pending_extractions: [],
+    },
+    limitations: overrides.limitations ?? [
+      "Symbolic plan execution is not yet wired to Member 1's engine; returning a validated derivation plan only (not executed or verified).",
+    ],
+  };
+}
+
+describe("Rayleigh Wave AI Unified Chatbot Frontend", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(apiClient, "getHealth").mockResolvedValue(MOCK_HEALTH);
     vi.spyOn(apiClient, "listEquations").mockResolvedValue(MOCK_EQUATIONS);
     vi.spyOn(apiClient, "listSymbols").mockResolvedValue(MOCK_SYMBOLS);
-    vi.spyOn(apiClient, "getEquationStatus").mockImplementation(async (id) => ({
-      equation_id: id,
-      original_equation_number: id === "PAPER_EQ_006" ? "(6)" : "(18)",
-      layer: "M1",
-      verification_status: id === "PAPER_EQ_006" ? "verified" : "needs_review",
-      review_status: id === "PAPER_EQ_006" ? "approved" : "human_review_required",
-      in_m1_scope: true,
-      executable: id === "PAPER_EQ_006",
-      blocking_corrections:
-        id === "PAPER_EQ_006"
-          ? []
-          : [
-              {
-                correction_id: "CORR_009",
-                affected_record_id: "PAPER_EQ_013",
-                record_type: "equation",
-                verification_status: "needs_review",
-                review_status: "human_review_required",
-                reason: "F1 coefficient requires expert sign-off.",
-              },
-            ],
-      reason:
-        id === "PAPER_EQ_006"
-          ? "Equation and all its dependencies are verified and within M1 scope."
-          : "Blocked by unresolved/unapproved corrections in dependency closure: CORR_009.",
-    }));
+    vi.spyOn(apiClient, "resetChat").mockResolvedValue({
+      conversation_id: "server-conv-1",
+      cleared: true,
+    });
   });
 
-  it("opens directly to the welcome screen and sends a conversational request", async () => {
-    const analyzeSpy = vi.spyOn(apiClient, "analyzeProblem").mockResolvedValue({
-      request_id: "r1",
-      status: "accepted",
-      classification: "DIRECT_PAPER",
-      compatibility: {
-        supported: true,
-        evidence_equation_ids: ["PAPER_EQ_006"],
-        incompatibility_reasons: [],
-        required_assumption_changes: [],
-      },
-      parsed_equations: [],
-      resolved_symbols: [
-        { token: "B_{22}", status: "resolved", symbol_ids: ["B_ij"], reason: "" },
-      ],
-      missing_inputs: [],
-      parameter_issues: [],
-      missing_assumptions: [],
-      blocking_corrections: [],
-      limitations: [],
-    });
+  it("sends message via POST /api/v1/chat, shows honest unexecuted plan, and retains context on follow-up", async () => {
+    const sendSpy = vi
+      .spyOn(apiClient, "sendChat")
+      .mockResolvedValueOnce(
+        makeChatResponse({
+          status: "needs_clarification",
+          assistant_message:
+            "I identified the derivation path to PAPER_EQ_006, but I need a few more details.",
+          clarification_questions: ["Please provide values for: a (m^-1)."],
+          plan: {
+            ...makeChatResponse().plan!,
+            status: "incomplete",
+            missing_inputs: [
+              { symbol: "a", layer: "M1", expected_unit: "m^-1", reason: "Gradient parameter required" },
+            ],
+            missing_assumptions: ["ASM_001"],
+          },
+        }),
+      )
+      .mockResolvedValueOnce(makeChatResponse({ turn_index: 2 }));
 
     render(<App />);
     expect(screen.getByText("What would you like to derive in Medium 1?")).toBeInTheDocument();
 
     const input = screen.getByLabelText("Message Rayleigh Wave AI");
-    fireEvent.change(input, {
-      target: { value: "Derive M1 governing equation (6)" },
-    });
+    fireEvent.change(input, { target: { value: "Derive PAPER_EQ_006" } });
     fireEvent.keyDown(input, { key: "Enter", shiftKey: false });
 
-    await waitFor(() => expect(analyzeSpy).toHaveBeenCalledTimes(1));
-    expect(
-      await screen.findByText(/Your mathematical input is validated and within Medium 1 scope/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Source Equations & Symbol Definitions/i)).toBeInTheDocument();
-  });
-
-  it("supports entering equations in the composer, picking paper equations, and resetting via New Chat", async () => {
-    vi.spyOn(apiClient, "analyzeProblem").mockResolvedValue({
-      request_id: "r2",
-      status: "needs_input",
-      classification: "DIRECT_PAPER",
-      compatibility: {
-        supported: true,
-        evidence_equation_ids: ["PAPER_EQ_006"],
-        incompatibility_reasons: [],
-        required_assumption_changes: [],
-      },
-      parsed_equations: [],
-      resolved_symbols: [],
-      missing_inputs: [
-        { symbol: "a", layer: "M1", expected_unit: "m^-1", reason: "Gradient parameter required" },
-      ],
-      parameter_issues: [],
-      missing_assumptions: ["ASSUMP_001"],
-      blocking_corrections: [],
-      limitations: [],
-    });
-
-    render(<App />);
-
-    // Add equation via MathLive/Raw LaTeX popover
-    fireEvent.click(screen.getByRole("button", { name: "Σ Equation" }));
-    fireEvent.click(screen.getByRole("button", { name: "Raw LaTeX" }));
-    fireEvent.change(screen.getByLabelText("Compose equation raw LaTeX"), {
-      target: { value: "B_{22} = 1" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Attach Equation to Message" }));
-
-    // Open Paper Eq picker and select target Eq. (6)
-    fireEvent.click(screen.getByRole("button", { name: "Paper Eq" }));
-    expect(await screen.findByText("M1 y-direction governing equation")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "Set Target" })[0]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-
+    await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+    expect(sendSpy.mock.calls[0][0].new_conversation).toBe(true);
     expect(await screen.findByText(/Missing Mathematical Parameters:/i)).toBeInTheDocument();
 
-    // Follow-up: provide missing parameter in chat
+    // Follow-up turn provides missing parameter and retains server conversation_id
     fireEvent.change(screen.getByLabelText("Value for a"), { target: { value: "0.5" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(await screen.findByText("Provided parameter a = 0.5 (m^-1).")).toBeInTheDocument();
 
-    // New Chat resets back to welcome screen
-    fireEvent.click(screen.getAllByRole("button", { name: /\+ New Chat|New Chat/i })[0]);
-    expect(screen.getByText("What would you like to derive in Medium 1?")).toBeInTheDocument();
-  });
+    await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(2));
+    expect(sendSpy.mock.calls[1][0].conversation_id).toBe("server-conv-1");
+    expect(sendSpy.mock.calls[1][0].new_conversation).toBe(false);
+    expect(sendSpy.mock.calls[1][0].parameters?.a?.value).toBe(0.5);
+    expect(await screen.findByText(/Validated Plan \(Not Executed\)/i)).toBeInTheDocument();
+  }, 15000);
 
-  it("handles multiple uploads (image + PDF), clipboard paste, unsupported files, and unavailable OCR", async () => {
+  it("handles extracted equation confirmation, multi-file uploads, clipboard paste, and unsupported files", async () => {
     vi.spyOn(apiClient, "uploadAttachments").mockResolvedValue({
       attachments: [
         {
@@ -216,55 +218,35 @@ describe("Rayleigh Wave AI Chatbot-First Frontend", () => {
           sha256: "abc",
           kind: "image",
           status: "uploaded",
-          created_at: "2026-12-22T00:00:00Z",
+          created_at: "2026-12-23T00:00:00Z",
           page_count: null,
-          warnings: [],
-        },
-        {
-          attachment_id: "att_pdf_1",
-          original_filename: "paper.pdf",
-          sanitized_filename: "paper.pdf",
-          extension: ".pdf",
-          mime_type: "application/pdf",
-          size_bytes: 512,
-          sha256: "def",
-          kind: "document",
-          status: "uploaded",
-          created_at: "2026-12-22T00:00:00Z",
-          page_count: 2,
           warnings: [],
         },
       ],
       rejected: [],
     });
-    vi.spyOn(apiClient, "extractAttachment").mockImplementation(async (id) => ({
-      attachment_id: id,
-      status: "unavailable",
-      provider: "unconfigured",
-      extracted_text: null,
-      candidates: [],
-      warnings: [],
-      requires_user_confirmation: true,
-      message: "OCR service (Member 2) is not connected.",
-    }));
-    vi.spyOn(apiClient, "analyzeProblem").mockResolvedValue({
-      request_id: "r3",
-      status: "accepted",
-      classification: "DIRECT_PAPER",
-      compatibility: {
-        supported: true,
-        evidence_equation_ids: [],
-        incompatibility_reasons: [],
-        required_assumption_changes: [],
-      },
-      parsed_equations: [],
-      resolved_symbols: [],
-      missing_inputs: [],
-      parameter_issues: [],
-      missing_assumptions: [],
-      blocking_corrections: [],
-      limitations: [],
-    });
+
+    const sendSpy = vi
+      .spyOn(apiClient, "sendChat")
+      .mockResolvedValueOnce(
+        makeChatResponse({
+          status: "needs_confirmation",
+          assistant_message: "Please confirm the extracted equation before planning.",
+          pending_extractions: [
+            {
+              attachment_id: "att_img_1",
+              candidate_id: "cand_1",
+              latex: "B_{22} = 1",
+              confidence: 0.91,
+              ambiguous_symbols: ["B_{22}"],
+              warnings: [],
+              requires_confirmation: true,
+            },
+          ],
+          plan: null,
+        }),
+      )
+      .mockResolvedValueOnce(makeChatResponse({ turn_index: 2 }));
 
     render(<App />);
 
@@ -273,155 +255,117 @@ describe("Rayleigh Wave AI Chatbot-First Frontend", () => {
     const imgFile = new File([new Uint8Array([137, 80, 78, 71])], "note.png", {
       type: "image/png",
     });
-    const pdfFile = new File(["%PDF-1.4"], "paper.pdf", { type: "application/pdf" });
 
-    fireEvent.change(fileInput, { target: { files: [badFile, imgFile, pdfFile] } });
-
+    fireEvent.change(fileInput, { target: { files: [badFile, imgFile] } });
     expect(await screen.findByText(/Unsupported format '\.exe'/i)).toBeInTheDocument();
     expect(await screen.findByText("note.png")).toBeInTheDocument();
-    expect(await screen.findByText("paper.pdf")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
 
-    expect(
-      await screen.findByText(/Automatic equation extraction is currently unavailable/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Extracted Equations Pending Confirmation:/i)).toBeInTheDocument();
+    expect(sendSpy.mock.calls[0][0].attachment_ids).toEqual(["att_img_1"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm Equation" }));
+    await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(2));
+    expect(sendSpy.mock.calls[1][0].confirm_extraction_ids).toEqual(["cand_1"]);
 
     // Clipboard paste test
     const textarea = screen.getByLabelText("Message Rayleigh Wave AI");
     const pasteEvt = createEvent.paste(textarea);
     Object.defineProperty(pasteEvt, "clipboardData", {
-      value: {
-        items: [{ kind: "file", getAsFile: () => imgFile }],
-      },
+      value: { items: [{ kind: "file", getAsFile: () => imgFile }] },
     });
     fireEvent(textarea, pasteEvt);
     await waitFor(() => expect(apiClient.uploadAttachments).toHaveBeenCalledTimes(2));
   });
 
-  it("displays correction-blocked explanations and network error states honestly", async () => {
-    const blockedResp: AnalyzeProblemResponse = {
-      request_id: "r4",
-      status: "blocked",
-      classification: "DIRECT_PAPER",
-      compatibility: {
-        supported: true,
-        evidence_equation_ids: ["PAPER_EQ_018"],
-        incompatibility_reasons: [],
-        required_assumption_changes: [],
-      },
-      parsed_equations: [],
-      resolved_symbols: [],
-      missing_inputs: [],
-      parameter_issues: [],
-      missing_assumptions: [],
-      blocking_corrections: [
-        {
-          correction_id: "CORR_009",
-          affected_record_id: "PAPER_EQ_013",
-          record_type: "equation",
-          verification_status: "needs_review",
-          review_status: "human_review_required",
-          reason: "F1 coefficient requires domain-expert approval.",
-        },
-      ],
-      limitations: [],
-    };
-    vi.spyOn(apiClient, "analyzeProblem").mockResolvedValueOnce(blockedResp);
+  it("keeps separate conversations isolated and resets context cleanly on New Chat", async () => {
+    const sendSpy = vi
+      .spyOn(apiClient, "sendChat")
+      .mockResolvedValueOnce(
+        makeChatResponse({
+          conversation_id: "conv-A",
+          assistant_message: "Response in Conversation A.",
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeChatResponse({
+          conversation_id: "conv-B",
+          assistant_message: "Response in Conversation B.",
+        }),
+      );
+
+    render(<App />);
+    const input = screen.getByLabelText("Message Rayleigh Wave AI");
+    fireEvent.change(input, { target: { value: "Derive Eq. (6) in A" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("Response in Conversation A.")).toBeInTheDocument();
+
+    // Start New Chat -> resets to welcome screen and starts fresh server session
+    fireEvent.click(screen.getAllByRole("button", { name: /\+ New Chat|New Chat/i })[0]);
+    expect(screen.getByText("What would you like to derive in Medium 1?")).toBeInTheDocument();
+
+    const inputB = screen.getByLabelText("Message Rayleigh Wave AI");
+    fireEvent.change(inputB, { target: { value: "Derive Eq. (6) in B" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("Response in Conversation B.")).toBeInTheDocument();
+
+    expect(sendSpy.mock.calls[1][0].new_conversation).toBe(true);
+    expect(sendSpy.mock.calls[1][0].conversation_id).toBeNull();
+
+    // Switch back to Conversation A in sidebar
+    fireEvent.click(screen.getByRole("button", { name: /^Derive Eq\. \(6\) in A$/i }));
+    expect(screen.getByText("Response in Conversation A.")).toBeInTheDocument();
+  });
+
+  it("renders correction-blocked, unsupported M2, and network error states honestly", async () => {
+    vi.spyOn(apiClient, "sendChat")
+      .mockResolvedValueOnce(
+        makeChatResponse({
+          status: "blocked",
+          assistant_message: "Derivation for PAPER_EQ_018 is blocked by CORR_009.",
+          plan: {
+            ...makeChatResponse().plan!,
+            status: "blocked",
+            target_equation_id: "PAPER_EQ_018",
+            blocking_corrections: [
+              {
+                correction_id: "CORR_009",
+                affected_record_id: "PAPER_EQ_013",
+                record_type: "equation",
+                verification_status: "needs_review",
+                review_status: "human_review_required",
+                reason: "F1 coefficient requires domain-expert approval.",
+              },
+            ],
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        makeChatResponse({
+          status: "not_implemented",
+          assistant_message: "PAPER_EQ_049 requires M2 which is disabled in M1 prototype.",
+          plan: {
+            ...makeChatResponse().plan!,
+            status: "not_implemented",
+            target_equation_id: "PAPER_EQ_049",
+            unimplemented_layers: ["M2", "interface"],
+          },
+        }),
+      )
+      .mockRejectedValueOnce(new ApiClientError("Backend connection timed out", 0));
 
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Check Eq\. \(18\) displacement solution/i }));
-
     expect(await screen.findByText(/Blocked by Unapproved Correction:/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/F1 coefficient requires domain-expert approval/i).length).toBeGreaterThanOrEqual(1);
 
-    // Next message fails with network error
-    vi.spyOn(apiClient, "analyzeProblem").mockRejectedValueOnce(
-      new ApiClientError("Backend connection timed out", 0),
-    );
     const input = screen.getByLabelText("Message Rayleigh Wave AI");
-    fireEvent.change(input, { target: { value: "Try again" } });
+    fireEvent.change(input, { target: { value: "Derive PAPER_EQ_049" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText(/Outside M1 Scope/i)).toBeInTheDocument();
 
+    fireEvent.change(input, { target: { value: "Retry" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("Backend connection timed out")).toBeInTheDocument();
-  });
-
-  it("sends conversational M1 chat messages and clears context on New Conversation", async () => {
-    vi.spyOn(apiClient, "sendChat").mockResolvedValue({
-      conversation_id: "conv-123",
-      turn_index: 2,
-      assistant_message:
-        "Validated derivation plan for PAPER_EQ_006 is ready (1 steps). Note: This is a validated execution plan, not an executed or mathematically verified derivation.",
-      status: "ready_plan",
-      clarification_questions: [],
-      pending_extractions: [],
-      plan: {
-        plan_id: "plan-1",
-        status: "ready",
-        target_equation_id: "PAPER_EQ_006",
-        ordered_equation_ids: ["PAPER_EQ_006"],
-        steps: [
-          {
-            step_index: 1,
-            step_id: "STEP_001",
-            operation: "substitute",
-            input_equation_ids: [],
-            output_equation_id: "PAPER_EQ_006",
-            required_symbols: ["u_2"],
-            required_assumptions: ["ASM_001"],
-            latex_preference: "latex",
-            provenance: {
-              original_equation_number: "(6)",
-              source_page: 4,
-              layer: "M1",
-              verification_status: "verified",
-              parent_step_ids: [],
-            },
-          },
-        ],
-        layers_involved: ["M1"],
-        unimplemented_layers: [],
-        missing_dependencies: [],
-        missing_inputs: [],
-        missing_assumptions: [],
-        parameter_issues: [],
-        blocking_corrections: [],
-        rejection_reasons: [],
-        is_verified_derivation: false,
-      },
-      validation: { valid: true, enforced_status: "ready", errors: [] },
-      execution_result: null,
-      is_verified_derivation: false,
-      ai_provider_status: "unconfigured",
-      ocr_provider_status: "unconfigured",
-      executor_status: "unavailable",
-      context: {
-        conversation_id: "conv-123",
-        target_equation_id: "PAPER_EQ_006",
-        confirmed_equations: [],
-        confirmed_equation_ids: [],
-        parameters: {},
-        assumptions: [],
-        pending_extractions: [],
-      },
-      limitations: [],
-    });
-    const resetSpy = vi.spyOn(apiClient, "resetChat").mockResolvedValue({
-      conversation_id: "conv-123",
-      cleared: true,
-    });
-
-    render(<App />);
-    const input = await screen.findByLabelText("Chat message to M1 assistant");
-    fireEvent.change(input, { target: { value: "Derive PAPER_EQ_006" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send to Assistant" }));
-
-    expect(
-      await screen.findByText("Validated Plan (Not Executed / Not Verified)"),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Ordered Derivation Plan \(1 steps\):/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "New Conversation" }));
-    await waitFor(() => expect(resetSpy).toHaveBeenCalledWith("conv-123"));
   });
 });

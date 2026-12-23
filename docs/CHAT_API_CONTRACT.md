@@ -45,3 +45,10 @@
 - `validation`: Independent `ValidationResult` from `PlanValidator.validate()`.
 - `ai_provider_status`, `ocr_provider_status`, `executor_status`: Honest provider availability indicators (`"unconfigured"` / `"unavailable"` / `"ready"`).
 - `context`: `ChatContextSnapshot` with accumulated `target_equation_id`, `confirmed_equations`, `parameters`, `assumptions`, and `pending_extractions`.
+
+---
+
+## 4. Frontend-Backend Context Authority (Phase A.1)
+- The backend `ConversationStore` (`ChatContextSnapshot`) is the **single source of truth** for mathematical conversation context (`target_equation_id`, `confirmed_equations`, `confirmed_equation_ids`, `parameters`, `assumptions`, `pending_extractions`).
+- The frontend (`App.tsx` + `chatService.ts`) owns only UI presentation state (`messages`, sidebar titles, `serverConversationId`, and `serverContext` mirror).
+- Starting a new chat creates a fresh session (`serverConversationId: null`, `new_conversation: true`), and deleting a conversation calls `DELETE /api/v1/chat/{conversation_id}`.
