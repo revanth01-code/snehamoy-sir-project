@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DerivationSpecification",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "paper_id",
+    "strain_conventions",
+    "inertia_specs",
+    "boundary_interface_conditions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string" },
+    "paper_id": { "type": "string" },
+    "strain_conventions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "id",
+          "layer",
+          "displacement_symbols",
+          "coordinates",
+          "definitions",
+          "source_equation_ids",
+          "assumptions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "layer": { "type": "string" },
+          "displacement_symbols": { "type": "array", "items": { "type": "string" } },
+          "coordinates": { "type": "array", "items": { "type": "string" } },
+          "definitions": { "type": "object", "additionalProperties": { "type": "string" } },
+          "source_equation_ids": { "type": "array", "items": { "type": "string" } },
+          "assumptions": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "inertia_specs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "id",
+          "layer",
+          "direction",
+          "density_symbol",
+          "nonlocal_param_symbol",
+          "displacement_symbol",
+          "coordinates",
+          "time_coordinate",
+          "laplacian_coordinates",
+          "factor",
+          "nonlocal_sign_by_mode",
+          "source_equation_ids",
+          "assumptions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "layer": { "type": "string" },
+          "direction": { "type": "string" },
+          "density_symbol": { "type": "string" },
+          "nonlocal_param_symbol": { "type": "string" },
+          "displacement_symbol": { "type": "string" },
+          "coordinates": { "type": "array", "items": { "type": "string" } },
+          "time_coordinate": { "type": "string" },
+          "laplacian_coordinates": { "type": "array", "items": { "type": "string" } },
+          "factor": { "type": "number" },
+          "nonlocal_sign_by_mode": {
+            "type": "object",
+            "required": ["paper_faithful", "independent_audit"],
+            "additionalProperties": false,
+            "properties": {
+              "paper_faithful": { "type": "integer", "enum": [-1, 1] },
+              "independent_audit": { "type": "integer", "enum": [-1, 1] }
+            }
+          },
+          "source_equation_ids": { "type": "array", "items": { "type": "string" } },
+          "assumptions": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "boundary_interface_conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "row_index",
+          "kind",
+          "evaluate_at",
+          "expression_by_mode",
+          "target_equation_id",
+          "source_equation_ids",
+          "assumptions",
+          "normalization"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "row_index": { "type": "integer", "minimum": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["surface_traction", "interface_traction", "displacement_continuity"]
+          },
+          "evaluate_at": { "type": "object", "additionalProperties": { "type": "string" } },
+          "expression_by_mode": {
+            "type": "object",
+            "required": ["paper_faithful", "independent_audit"],
+            "additionalProperties": false,
+            "properties": {
+              "paper_faithful": { "type": "string" },
+              "independent_audit": { "type": "string" }
+            }
+          },
+          "target_equation_id": { "type": "string" },
+          "source_equation_ids": { "type": "array", "items": { "type": "string" } },
+          "assumptions": { "type": "array", "items": { "type": "string" } },
+          "normalization": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "remove_exponential_factors": { "type": "boolean" },
+              "remove_positive_power_symbols": { "type": "array", "items": { "type": "string" } },
+              "scalar_divisor_latex": { "type": ["string", "null"] },
+              "nonzero_assumptions": { "type": "array", "items": { "type": "string" } },
+              "notes": { "type": ["string", "null"] }
+            }
+          },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
