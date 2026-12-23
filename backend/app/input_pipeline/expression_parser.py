@@ -143,6 +143,8 @@ _FUNC_COMMANDS = {"exp", "log", "ln", "sqrt"}
 _TOKEN_SPEC = [
     ("SKIP", r"\s+|\\,|\\;|\\!|\\quad|\\qquad"),
     ("NUMBER", r"\d+(?:\.\d+)?"),
+    ("ESC_LBRACE", r"\\\{"),
+    ("ESC_RBRACE", r"\\\}"),
     ("COMMAND", r"\\[A-Za-z]+"),
     ("IDENT", r"[A-Za-z]+"),
     ("PRIME", r"'"),
@@ -202,11 +204,17 @@ def tokenize(expr: str, limits: ParserLimits) -> list[Token]:
         pos = match.end()
         if kind == "SKIP":
             continue
+        if kind == "ESC_LBRACE":
+            tokens.append(Token("LPAREN", "(", match.start()))
+            continue
+        if kind == "ESC_RBRACE":
+            tokens.append(Token("RPAREN", ")", match.start()))
+            continue
         if kind == "COMMAND":
             cmd = val[1:]
             if cmd in _UNSUPPORTED_COMMANDS:
                 raise ExpressionParseError(f"Unsupported LaTeX command '\\{cmd}'.")
-            if cmd in {"left", "right"}:
+            if cmd in {"left", "right", "big", "Big", "bigg", "Bigg"}:
                 # Skip sizing modifiers only if followed by a valid delimiter
                 continue
             if cmd == "cdot" or cmd == "times":
