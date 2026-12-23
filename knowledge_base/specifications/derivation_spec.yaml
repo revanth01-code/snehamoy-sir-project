@@ -1,0 +1,247 @@
+schema_version: "1.0"
+paper_id: "PRADHAN_2023_EPJP_138_410"
+
+strain_conventions:
+  m1_pde:
+    id: "m1_pde"
+    layer: "M1"
+    displacement_symbols: ["u_2", "u_3"]
+    coordinates: ["t", "y", "z"]
+    definitions:
+      e_11: "0"
+      e_22: "2 \\frac{\\partial u_2}{\\partial y}"
+      e_33: "2 \\frac{\\partial u_3}{\\partial z}"
+      e_23: "\\frac{\\partial u_2}{\\partial z} + \\frac{\\partial u_3}{\\partial y}"
+    source_equation_ids: ["PAPER_EQ_001", "PAPER_EQ_004"]
+    assumptions: ["ASM_001", "ASM_002"]
+    notes: "Literal Eq. (4) engineering-strain convention (factor of 2 on normal strains) required by M1 Eqs. (6)-(7)."
+
+  m2_pde:
+    id: "m2_pde"
+    layer: "M2"
+    displacement_symbols: ["v_2", "v_3"]
+    coordinates: ["t", "y", "z"]
+    definitions:
+      e_11: "0"
+      e_22: "\\frac{\\partial v_2}{\\partial y}"
+      e_33: "\\frac{\\partial v_3}{\\partial z}"
+      e_23: "\\frac{\\partial v_2}{\\partial z} + \\frac{\\partial v_3}{\\partial y}"
+    source_equation_ids: ["PAPER_EQ_001", "PAPER_EQ_004"]
+    assumptions: ["ASM_001", "ASM_002"]
+    notes: "Standard diagonal strain e_ii = dv_i/dx_i (without factor 2) required by M2 Eqs. (21)-(22) and (24)-(25)."
+
+  m1_boundary:
+    id: "m1_boundary"
+    layer: "M1"
+    displacement_symbols: ["u_2", "u_3"]
+    coordinates: ["t", "y", "z"]
+    definitions:
+      e_11: "0"
+      e_22: "\\frac{\\partial u_2}{\\partial y}"
+      e_33: "\\frac{\\partial u_3}{\\partial z}"
+      e_23: "\\frac{\\partial u_2}{\\partial z} + \\frac{\\partial u_3}{\\partial y}"
+    source_equation_ids: ["PAPER_EQ_001", "PAPER_EQ_004"]
+    assumptions: ["ASM_001", "ASM_002"]
+    notes: "Standard diagonal strain convention (without factor 2) matching M1 boundary Eqs. (43)-(46)."
+
+  m2_boundary:
+    id: "m2_boundary"
+    layer: "M2"
+    displacement_symbols: ["v_2", "v_3"]
+    coordinates: ["t", "y", "z"]
+    definitions:
+      e_11: "0"
+      e_22: "\\frac{\\partial v_2}{\\partial y}"
+      e_33: "\\frac{\\partial v_3}{\\partial z}"
+      e_23: "\\frac{\\partial v_2}{\\partial z} + \\frac{\\partial v_3}{\\partial y}"
+    source_equation_ids: ["PAPER_EQ_001", "PAPER_EQ_004"]
+    assumptions: ["ASM_001", "ASM_002"]
+    notes: "Standard diagonal strain convention matching M2 interface traction Eqs. (45)-(46)."
+
+inertia_specs:
+  m1_y:
+    id: "m1_y"
+    layer: "M1"
+    direction: "y"
+    density_symbol: "rho_prime_1"
+    nonlocal_param_symbol: "epsilon_1"
+    displacement_symbol: "u_2"
+    coordinates: ["t", "y", "z"]
+    time_coordinate: "t"
+    laplacian_coordinates: ["y", "z"]
+    factor: 2
+    nonlocal_sign_by_mode:
+      paper_faithful: -1
+      independent_audit: -1
+    source_equation_ids: ["PAPER_EQ_002", "PAPER_EQ_003", "PAPER_EQ_005"]
+    assumptions: ["ASM_004", "ASM_005", "ASM_006"]
+    notes: "M1 y-momentum nonlocal inertia: -2 * rho'_1 * (d^2 u_2/dt^2 - eps_1^2 * nabla^2(d^2 u_2/dt^2))."
+
+  m1_z:
+    id: "m1_z"
+    layer: "M1"
+    direction: "z"
+    density_symbol: "rho_prime_1"
+    nonlocal_param_symbol: "epsilon_1"
+    displacement_symbol: "u_3"
+    coordinates: ["t", "y", "z"]
+    time_coordinate: "t"
+    laplacian_coordinates: ["y", "z"]
+    factor: 2
+    nonlocal_sign_by_mode:
+      paper_faithful: -1
+      independent_audit: -1
+    source_equation_ids: ["PAPER_EQ_002", "PAPER_EQ_003", "PAPER_EQ_005"]
+    assumptions: ["ASM_004", "ASM_005", "ASM_006"]
+    notes: "M1 z-momentum nonlocal inertia: -2 * rho'_1 * (d^2 u_3/dt^2 - eps_1^2 * nabla^2(d^2 u_3/dt^2))."
+
+  m2_y:
+    id: "m2_y"
+    layer: "M2"
+    direction: "y"
+    density_symbol: "rho_prime_2"
+    nonlocal_param_symbol: "epsilon_2"
+    displacement_symbol: "v_2"
+    coordinates: ["t", "y", "z"]
+    time_coordinate: "t"
+    laplacian_coordinates: ["y", "z"]
+    factor: 1
+    nonlocal_sign_by_mode:
+      paper_faithful: 1
+      independent_audit: -1
+    source_equation_ids: ["PAPER_EQ_002", "PAPER_EQ_019", "PAPER_EQ_020", "PAPER_EQ_021"]
+    assumptions: ["ASM_004", "ASM_007", "ASM_008", "ASM_009"]
+    notes: "CORR_013: printed Eq. (21) has '-' on nonlocal inertia (+ inside subtracted bracket); independent_audit uses '-' inside subtracted bracket."
+
+  m2_z:
+    id: "m2_z"
+    layer: "M2"
+    direction: "z"
+    density_symbol: "rho_prime_2"
+    nonlocal_param_symbol: "epsilon_2"
+    displacement_symbol: "v_3"
+    coordinates: ["t", "y", "z"]
+    time_coordinate: "t"
+    laplacian_coordinates: ["y", "z"]
+    factor: 1
+    nonlocal_sign_by_mode:
+      paper_faithful: -1
+      independent_audit: -1
+    source_equation_ids: ["PAPER_EQ_002", "PAPER_EQ_019", "PAPER_EQ_020", "PAPER_EQ_022"]
+    assumptions: ["ASM_004", "ASM_007", "ASM_008", "ASM_009"]
+    notes: "M2 z-momentum nonlocal inertia: -rho'_2 * (d^2 v_3/dt^2 - eps_2^2 * nabla^2(d^2 v_3/dt^2))."
+
+boundary_interface_conditions:
+  - id: "BC_ROW_1"
+    row_index: 1
+    kind: "surface_traction"
+    evaluate_at:
+      z: "-H"
+    expression_by_mode:
+      paper_faithful: "\\tau_{23}"
+      independent_audit: "\\tau_{23}"
+    target_equation_id: "PAPER_EQ_043"
+    source_equation_ids: ["PAPER_EQ_003", "PAPER_EQ_037"]
+    assumptions: ["ASM_011"]
+    normalization:
+      remove_exponential_factors: true
+      remove_positive_power_symbols: ["k"]
+      scalar_divisor_latex: "B'_{22} - B'_{23}"
+      nonzero_assumptions: ["B_prime_ij"]
+      notes: "Removes exp(i k (y - c t)), exp(-a H), k, and nonzero (B'_22 - B'_23) to match Eq. (43)."
+    notes: "Shear traction-free upper surface z = -H."
+
+  - id: "BC_ROW_2"
+    row_index: 2
+    kind: "surface_traction"
+    evaluate_at:
+      z: "-H"
+    expression_by_mode:
+      paper_faithful: "\\tau_{33}"
+      independent_audit: "\\tau_{33}"
+    target_equation_id: "PAPER_EQ_044"
+    source_equation_ids: ["PAPER_EQ_003", "PAPER_EQ_038"]
+    assumptions: ["ASM_011"]
+    normalization:
+      remove_exponential_factors: true
+      remove_positive_power_symbols: ["k"]
+      scalar_divisor_latex: null
+      nonzero_assumptions: []
+      notes: "Removes exp(i k (y - c t)), exp(-a H), and k to match Eq. (44)."
+    notes: "Normal traction-free upper surface z = -H."
+
+  - id: "BC_ROW_3"
+    row_index: 3
+    kind: "interface_traction"
+    evaluate_at:
+      z: "0"
+    expression_by_mode:
+      paper_faithful: "\\tau_{23} - 2 \\sigma_{23}"
+      independent_audit: "\\tau_{23} - \\sigma_{23}"
+    target_equation_id: "PAPER_EQ_045"
+    source_equation_ids: ["PAPER_EQ_003", "PAPER_EQ_019", "PAPER_EQ_041"]
+    assumptions: ["ASM_012"]
+    normalization:
+      remove_exponential_factors: true
+      remove_positive_power_symbols: ["k"]
+      scalar_divisor_latex: null
+      nonzero_assumptions: []
+      notes: "Removes exp(i k (y - c t)) and k to match Eq. (45)."
+    notes: "CORR_005: paper_faithful preserves printed factor 2 on M2 shear traction; independent_audit uses factor 1."
+
+  - id: "BC_ROW_4"
+    row_index: 4
+    kind: "interface_traction"
+    evaluate_at:
+      z: "0"
+    expression_by_mode:
+      paper_faithful: "\\tau_{33} - 2 \\sigma_{23}"
+      independent_audit: "\\tau_{33} - \\sigma_{33}"
+    target_equation_id: "PAPER_EQ_046"
+    source_equation_ids: ["PAPER_EQ_003", "PAPER_EQ_019", "PAPER_EQ_042"]
+    assumptions: ["ASM_012"]
+    normalization:
+      remove_exponential_factors: true
+      remove_positive_power_symbols: ["k"]
+      scalar_divisor_latex: null
+      nonzero_assumptions: []
+      notes: "Removes exp(i k (y - c t)) and k to match Eq. (46)."
+    notes: "CORR_006: paper_faithful preserves printed repeated M2 bracket 2*nl_sig23; independent_audit uses nl_sig33."
+
+  - id: "BC_ROW_5"
+    row_index: 5
+    kind: "displacement_continuity"
+    evaluate_at:
+      z: "0"
+    expression_by_mode:
+      paper_faithful: "u_2 - v_2"
+      independent_audit: "u_2 - v_2"
+    target_equation_id: "PAPER_EQ_047"
+    source_equation_ids: ["PAPER_EQ_039"]
+    assumptions: ["ASM_012"]
+    normalization:
+      remove_exponential_factors: true
+      remove_positive_power_symbols: []
+      scalar_divisor_latex: null
+      nonzero_assumptions: []
+      notes: "Removes exp(i k (y - c t)) to match Eq. (47)."
+    notes: "Horizontal displacement continuity at z = 0."
+
+  - id: "BC_ROW_6"
+    row_index: 6
+    kind: "displacement_continuity"
+    evaluate_at:
+      z: "0"
+    expression_by_mode:
+      paper_faithful: "u_3 - v_3"
+      independent_audit: "u_3 - v_3"
+    target_equation_id: "PAPER_EQ_048"
+    source_equation_ids: ["PAPER_EQ_040"]
+    assumptions: ["ASM_012"]
+    normalization:
+      remove_exponential_factors: true
+      remove_positive_power_symbols: []
+      scalar_divisor_latex: null
+      nonzero_assumptions: []
+      notes: "Removes exp(i k (y - c t)) to match Eq. (48)."
+    notes: "Vertical displacement continuity at z = 0."
