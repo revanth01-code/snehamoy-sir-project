@@ -248,6 +248,111 @@ export interface ExtractionResponse {
   message: string;
 }
 
+export interface ChatEquationInputPayload {
+  input_format: "latex" | "plain";
+  expression: string;
+  source?: string;
+}
+
+export interface PendingExtractionItem {
+  attachment_id: string;
+  candidate_id: string;
+  latex: string;
+  confidence: number | null;
+  ambiguous_symbols: string[];
+  warnings: string[];
+  requires_confirmation: boolean;
+}
+
+export interface PlannedDerivationStep {
+  step_index: number;
+  step_id: string;
+  operation: string;
+  input_equation_ids: string[];
+  output_equation_id: string;
+  required_symbols: string[];
+  required_assumptions: string[];
+  latex_preference: "computational_latex" | "latex";
+  provenance: {
+    original_equation_number: string;
+    source_page: number;
+    layer: string | null;
+    verification_status: string;
+    parent_step_ids: string[];
+  };
+}
+
+export interface DerivationPlanContract {
+  plan_id: string;
+  status: "ready" | "incomplete" | "blocked" | "invalid" | "not_implemented";
+  target_equation_id: string;
+  ordered_equation_ids: string[];
+  steps: PlannedDerivationStep[];
+  layers_involved: string[];
+  unimplemented_layers: string[];
+  missing_dependencies: string[];
+  missing_inputs: MissingInputInfo[];
+  missing_assumptions: string[];
+  parameter_issues: ParameterValidationIssue[];
+  blocking_corrections: BlockingCorrectionInfo[];
+  rejection_reasons: string[];
+  is_verified_derivation: boolean;
+}
+
+export interface ValidationResultContract {
+  valid: boolean;
+  enforced_status: string;
+  errors: string[];
+}
+
+export interface ChatContextSnapshot {
+  conversation_id: string;
+  target_equation_id: string | null;
+  confirmed_equations: string[];
+  confirmed_equation_ids: string[];
+  parameters: Record<string, ParameterInputPayload>;
+  assumptions: string[];
+  pending_extractions: PendingExtractionItem[];
+}
+
+export interface ChatRequestPayload {
+  conversation_id?: string | null;
+  new_conversation?: boolean;
+  message: string;
+  equations?: ChatEquationInputPayload[];
+  target_equation_id?: string | null;
+  parameters?: Record<string, ParameterInputPayload>;
+  assumptions?: string[];
+  attachment_ids?: string[];
+  confirm_extraction_ids?: string[];
+  reject_extraction_ids?: string[];
+}
+
+export interface ChatResponsePayload {
+  conversation_id: string;
+  turn_index: number;
+  assistant_message: string;
+  status: string;
+  clarification_questions: string[];
+  pending_extractions: PendingExtractionItem[];
+  plan: DerivationPlanContract | null;
+  validation: ValidationResultContract | null;
+  execution_result: {
+    plan_id: string;
+    success: boolean;
+    final_equation_id: string;
+    final_latex: string | null;
+    verified: boolean;
+    error_message: string | null;
+  } | null;
+  is_verified_derivation: boolean;
+  ai_provider_status: string;
+  ocr_provider_status: string;
+  executor_status: string;
+  context: ChatContextSnapshot;
+  limitations: string[];
+}
+
 export interface DerivationStepContract {
   step_index: number;
   operation: string;

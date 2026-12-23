@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { AttachmentDropzone, type ManagedAttachment } from "../components/attachments/AttachmentDropzone";
+import { ChatAssistantPanel, type ChatTurnItem } from "../components/chat/ChatAssistantPanel";
 import { DerivationViewer } from "../components/derivation_viewer/DerivationViewer";
 import {
   MultiEquationEditor,
@@ -60,6 +61,91 @@ export function WorkspacePage({
   const analyzeAbortRef = useRef<AbortController | null>(null);
 
   const [derivationResult, setDerivationResult] = useState<DerivationResultContract | null>(null);
+
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [chatTurns, setChatTurns] = useState<ChatTurnItem[]>([]);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+
+  const sendChatTurn = async (opts: {
+    message: string;
+    confirmIds?: string[];
+    rejectIds?: string[];
+    newConversation?: boolean;
+  }) => {
+    setChatLoading(true);
+    setChatError(null);
+
+    if (opts.message) {
+      setChatTurns((prev) => [
+        ...prev,
+        { id: `u_${Date.now()}`, role: "user", text: opts.message },
+      ]);
+    }
+
+    const validEqs = inputEquations
+      .filter((eq) => eq.expression.trim().length > 0)
+      .map((eq) => ({
+        input_format: eq.inputFormat,
+        expression: eq.expression.trim(),
+      }));
+
+    const paramMap: AnalyzeProblemRequest["parameters"] = {};
+    for (const p of parameters) {
+      const key = p.symbol.trim();
+      if (key) {
+        paramMap[key] = p.data;
+      }
+    }
+
+    const uploadedAttachmentIds = attachments
+      .filter((a) => a.status === "uploaded" && a.serverItem)
+      .map((a) => a.serverItem!.attachment_id);
+
+    try {
+      const res = await apiClient.sendChat({
+        conversation_id: opts.newConversation ? null : conversationId,
+        new_conversation: Boolean(opts.newConversation),
+        message: opts.message,
+        equations: validEqs,
+        target_equation_id:
+          target.mode === "kb_equation" && target.equationId ? target.equationId : null,
+        parameters: paramMap,
+        assumptions,
+        attachment_ids: uploadedAttachmentIds,
+        confirm_extraction_ids: opts.confirmIds ?? [],
+        reject_extraction_ids: opts.rejectIds ?? [],
+      });
+      setConversationId(res.conversation_id);
+      setChatTurns((prev) => [
+        ...prev,
+        {
+          id: `a_${Date.now()}`,
+          role: "assistant",
+          text: res.assistant_message,
+          response: res,
+        },
+      ]);
+    } catch (err) {
+      setChatError(
+        err instanceof ApiClientError ? err.message : "Failed to reach /api/v1/chat.",
+      );
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const handleNewConversation = () => {
+    const prevId = conversationId;
+    setConversationId(null);
+    setChatTurns([]);
+    setChatError(null);
+    setAnalysis(null);
+    setDerivationResult(null);
+    if (prevId) {
+      void apiClient.resetChat(prevId).catch(() => {});
+    }
+  };
 
   const handleRequestExtract = async (item: AttachmentUploadItem) => {
     setReviewAttachment(item);
@@ -195,6 +281,21 @@ export function WorkspacePage({
 
   return (
     <div className="workspace-stack">
+      <ChatAssistantPanel
+        turns={chatTurns}
+        conversationId={conversationId}
+        loading={chatLoading}
+        error={chatError}
+        onSendMessage={(msg) => void sendChatTurn({ message: msg })}
+        onConfirmExtraction={(cid) =>
+          void sendChatTurn({ message: "Confirmed extracted equation.", confirmIds: [cid] })
+        }
+        onRejectExtraction={(cid) =>
+          void sendChatTurn({ message: "Rejected extracted equation.", rejectIds: [cid] })
+        }
+        onNewConversation={handleNewConversation}
+      />
+
       <section className="panel">
         <div className="panel-header-row">
           <div>
